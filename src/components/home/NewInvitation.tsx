@@ -1,5 +1,6 @@
 // "New invitation": choose a template (a card each, a tick on the chosen one),
-// say whose wedding it is, and start (designed on the Claude Design canvas
+// say whose wedding it is (and, if they like, their families' names, for the
+// sign-off at the end), and start (designed on the Claude Design canvas
 // "Unwrap dashboard").
 "use client";
 
@@ -27,7 +28,7 @@ export default function NewInvitation({ children, className }: { children?: Reac
     setState("starting");
     try {
       const { startInvitation } = await import("@/engine/templates/start");
-      const made = await startProject(startInvitation(word("template") as TemplateId, [word("name1"), word("name2")]));
+      const made = await startProject(startInvitation(word("template") as TemplateId, [word("name1"), word("name2")], [word("family1"), word("family2")]));
       if (!made.ok) return setState("failed");
       startProgress();
       router.push(editUrl("invitation", made.id));
@@ -78,6 +79,19 @@ export default function NewInvitation({ children, className }: { children?: Reac
                   &amp;
                 </span>
                 <input name="name2" aria-label="Second name" placeholder="Aaku" maxLength={40} autoComplete="off" className={INPUT} />
+              </div>
+            </fieldset>
+
+            <fieldset className="mt-5">
+              <legend className="mb-2 text-[13px] font-medium">
+                Their families <span className="font-normal text-soft">(optional, for the sign-off at the end)</span>
+              </legend>
+              <div className="flex items-center gap-2.5">
+                <input name="family1" aria-label="First family's name" placeholder="Sharma" maxLength={40} autoComplete="off" className={INPUT} />
+                <span aria-hidden className="text-lg text-soft">
+                  &amp;
+                </span>
+                <input name="family2" aria-label="Second family's name" placeholder="Thapa" maxLength={40} autoComplete="off" className={INPUT} />
               </div>
             </fieldset>
           </div>

@@ -64,3 +64,6 @@ export const statusOf = ({ kind, publishedAt, eventDay }: { kind: Kind; publishe
 
 export const editUrl = (kind: Kind, id: string) => `/${kind}s/${id}/edit`;
 export const previewUrl = (kind: Kind, id: string) => `/${kind}s/${id}/preview`;
+// its own page on the site: how it is, who opened it, RSVPs and blessings
+export const detailsUrl = (kind: Kind, id: string) => `/${kind}s/${id}`;
+export const repliesUrl = (id: string) => `/invitations/${id}#replies`;

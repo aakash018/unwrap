@@ -9,6 +9,7 @@ import { readFileAsDataURL } from '../../utils/readFileAsDataURL';
 import PicturePicker from '../events/PicturePicker';
 import { picturesFor, PICTURE_NAMES } from '../events/pictures';
 import { newId } from '../../utils/newId';
+import { rsvpByLink } from '../details/rsvp';
 
 export function EditHint() {
   return <p className="text-[11px] leading-relaxed text-ink-soft">Double-click the section, then click any line to change it.</p>;
@@ -92,6 +93,7 @@ export function EventsSettings({ props, onChange }) {
 }
 
 export function DetailsSettings({ props, onChange }) {
+  const rsvpMode = rsvpByLink(props) ? 'link' : 'form';
   return (
     <>
       <EditHint />
@@ -102,9 +104,35 @@ export function DetailsSettings({ props, onChange }) {
         blank={() => ({ title: 'Something to know', text: 'A line or two about it.' })}
         onChange={(items) => onChange({ items })}
       />
-      <Field label="RSVP link (form, WhatsApp, Viber…)">
-        <TextInput value={props.rsvpLink} onChange={(rsvpLink) => onChange({ rsvpLink })} placeholder="https://wa.me/97798…" />
+      <Field label="RSVP">
+        {/* our own form (replies kept for you), or a link of yours */}
+        <div className="grid grid-cols-2 gap-0.5 rounded-md bg-stone-100 p-0.5" role="group" aria-label="How guests reply">
+          {[
+            ['form', 'On the invitation'],
+            ['link', 'My own link'],
+          ].map(([mode, name]) => (
+            <button
+              key={mode}
+              type="button"
+              aria-pressed={rsvpMode === mode}
+              onClick={() => onChange({ rsvpMode: mode, ...(mode === 'form' && props.rsvpLabel === 'RSVP on WhatsApp' ? { rsvpLabel: 'RSVP' } : {}) })}
+              className={`h-7 rounded-[5px] text-[12px] font-medium ${rsvpMode === mode ? 'bg-white text-ink shadow-[0_1px_2px_rgba(0,0,0,0.08)]' : 'text-ink-soft hover:text-ink'}`}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+        <p className="mt-2 text-[11px] leading-relaxed text-ink-soft">
+          {rsvpMode === 'form'
+            ? 'Guests tap RSVP and say who’s coming to each ceremony, and their meals. You see the replies on Home.'
+            : 'The RSVP button opens your link: a form, WhatsApp, Viber…'}
+        </p>
       </Field>
+      {rsvpMode === 'link' && (
+        <Field label="RSVP link">
+          <TextInput value={props.rsvpLink} onChange={(rsvpLink) => onChange({ rsvpLink })} placeholder="https://wa.me/97798…" />
+        </Field>
+      )}
     </>
   );
 }

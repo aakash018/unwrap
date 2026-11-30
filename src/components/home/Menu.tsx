@@ -66,7 +66,7 @@ export default function Menu({ label, button, buttonClass, children }: Props) {
             if (!(event.target as Element).closest("form")) setOpen(false);
           }}
           style={{ width: WIDTH }}
-          className={`absolute top-full z-20 mt-2 ${toRight ? "left-0" : "right-0"} rounded-xl border border-line bg-white p-1.5 shadow-xl shadow-ink/10`}
+          className={`absolute top-full z-20 mt-2 ${toRight ? "left-0" : "right-0"} rounded-xl border border-line bg-cream p-1.5 shadow-xl shadow-ink/10`}
         >
           {children}
         </div>

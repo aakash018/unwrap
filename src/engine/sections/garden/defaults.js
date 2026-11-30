@@ -29,7 +29,7 @@ export const GARDEN = {
         when: "TUE 24 NOV · 5 PM",
         date: "2026-11-24",
         time: "17:00",
-        where: "Khanal Niwas, Baneshwor",
+        where: "The family home, Baneshwor",
       },
       {
         name: "Prayer & fellowship",
@@ -87,7 +87,7 @@ export const GARDEN = {
       { title: "Gifts", text: "Your prayers and presence are gift enough." },
       { title: "RSVP", text: "Please let us know by 20 November." },
     ],
-    signoff: "With love and gratitude,\nthe Khanal & Khadka families",
+    signoff: "With love and gratitude,\nfrom both our families",
     thanks: "धन्यवाद",
   },
 };

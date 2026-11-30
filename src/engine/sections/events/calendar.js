@@ -36,7 +36,7 @@ export function addToCalendar(event) {
     const ics = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
-      'PRODID:-//Unwrap//Wedding invite//EN',
+      'PRODID:-//Unwrap Koseli//Wedding invite//EN',
       'BEGIN:VEVENT',
       `UID:${start}-${encodeURIComponent(event.name)}@unwrap`,
       `DTSTAMP:${start}`,

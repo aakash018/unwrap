@@ -11,7 +11,7 @@ import { longDate } from "@/lib/dates";
 import type { SpecialDay } from "@/lib/special-days";
 import Dialog from "./Dialog";
 import Icon from "./Icon";
-import { CARD, INPUT, PRIMARY, SECONDARY } from "./styles";
+import { HEADING, INPUT, PRIMARY, SECONDARY } from "./styles";
 
 const KIND_NAMES = { birthday: "Birthday", anniversary: "Anniversary", day: "Special day" };
 
@@ -51,9 +51,9 @@ export default function ComingUp({ days }: { days: SpecialDay[] }) {
   };
 
   return (
-    <section aria-label="Coming up" className={`${CARD} px-5 pt-5 pb-3`}>
+    <section aria-label="Coming up" className="px-5 pt-5 pb-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-base font-semibold tracking-[-0.01em]">Coming up</h2>
+        <h2 className={HEADING}>Coming up</h2>
         <button type="button" onClick={() => box.current?.showModal()} className={`${SECONDARY} h-8 gap-1.5 px-2.5 text-[13px]`}>
           <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden>
             <path d="M7 2v10M2 7h10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
@@ -78,7 +78,7 @@ export default function ComingUp({ days }: { days: SpecialDay[] }) {
                   <span className="sr-only">, {longDate(day.next)}</span>
                 </span>
               </span>
-              <span className={`shrink-0 rounded-full px-2 py-1 text-xs font-medium whitespace-nowrap group-hover:hidden group-focus-within:hidden ${day.inDays <= 14 ? "bg-[#f8eaec] text-[#7a2232]" : "bg-canvas text-soft"}`}>{soon(day.inDays)}</span>
+              <span className={`shrink-0 text-[13px] whitespace-nowrap group-hover:hidden group-focus-within:hidden ${day.inDays <= 14 ? "font-medium text-wine" : "text-soft"}`}>{soon(day.inDays)}</span>
               <button type="button" onClick={() => forget(day)} aria-label={`Forget ${day.person}'s day`} className="hidden size-7 shrink-0 cursor-pointer place-items-center rounded-md text-soft group-hover:grid group-focus-within:grid hover:bg-ink/5 hover:text-ink">
                 <Icon name="close" size={14} />
               </button>

@@ -1,7 +1,8 @@
 // Chapter 4 — things to know, and the ending.
 //
 // Night has fallen (it started falling at the end of chapter 3). The
-// practical bits rise in one by one, then the RSVP and the families'
+// practical bits rise in one by one, then the RSVP (our own form, RsvpForm.jsx,
+// or a link of the couple's) and the families'
 // sign-off — and the story ends where it began: a lantern sky over the
 // old town and the pagoda, its lamps lit. Tap the sky to send a lantern up,
 // or write a blessing and send it up on a lantern (BlessingForm.jsx).
@@ -17,7 +18,10 @@ import { NIGHT_TOP } from '../couple/CoupleSection';
 import { paintedSky, sidesOf } from '../texture';
 import { lanternField } from '../lanterns';
 import { listenForBlessings } from '../blessings';
+import { useState } from 'react';
 import BlessingForm from './BlessingForm';
+import RsvpForm from './RsvpForm';
+import { rsvpByLink } from './rsvp';
 import { safeLink } from '../../utils/safeLink';
 import { pagoda, town } from '../temple';
 import { treeAtNight, nightLights, TREE_TOP } from '../garden/night';
@@ -27,6 +31,9 @@ const ITEM = 112;
 const ENDING = 1200; // RSVP, sign-off, blessings, and the lantern finale below them
 
 export const detailsHeight = (props) => TOP + props.items.length * ITEM + ENDING;
+
+const RSVP_BUTTON =
+  'inline-flex min-h-12 items-center rounded-full bg-gradient-to-b from-[#F3D79C] to-[#C99A4B] px-9 font-sans text-[11.5px] font-semibold tracking-[0.24em] text-[#2A0A10] uppercase shadow-[0_14px_34px_-12px_rgba(232,181,74,0.7)] transition-transform duration-300 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]';
 
 const FINALE = 760; // how tall the lantern finale at the bottom is
 
@@ -124,7 +131,12 @@ const sceneFor = (height, look) => {
 };
 
 export default function DetailsSection({ props, onChange, isEditing, preview }) {
-  const text = sectionText(props, onChange, isEditing);
+  const [replying, setReplying] = useState(false);
+  // the RSVP: our own form (replies kept for the couple), or a link of theirs
+  const asLink = rsvpByLink(props);
+  // (the old default words name WhatsApp: not on our own form)
+  const shown = !asLink && props.rsvpLabel === 'RSVP on WhatsApp' ? { ...props, rsvpLabel: 'RSVP' } : props;
+  const text = sectionText(shown, onChange, isEditing);
   const item = listText(props, onChange, isEditing, 'items');
   const height = detailsHeight(props);
 
@@ -145,16 +157,23 @@ export default function DetailsSection({ props, onChange, isEditing, preview }) 
       </div>
 
       <Reveal self className="absolute inset-x-0 flex flex-col items-center px-10 text-center text-[#F7E9D2]" style={{ top: TOP + props.items.length * ITEM + 20 }}>
-        <a
-          href={safeLink(props.rsvpLink)}
-          target="_blank"
-          rel="noreferrer"
-          data-no-drag
-          onClick={(e) => (!preview || !safeLink(props.rsvpLink)) && e.preventDefault()}
-          className="inline-flex min-h-12 items-center rounded-full bg-gradient-to-b from-[#F3D79C] to-[#C99A4B] px-9 font-sans text-[11.5px] font-semibold tracking-[0.24em] text-[#2A0A10] uppercase shadow-[0_14px_34px_-12px_rgba(232,181,74,0.7)] transition-transform duration-300 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
-        >
-          {text('rsvpLabel', '', { as: 'span', singleLine: true })}
-        </a>
+        {asLink ? (
+          <a
+            href={safeLink(props.rsvpLink)}
+            target="_blank"
+            rel="noreferrer"
+            data-no-drag
+            onClick={(e) => (!preview || !safeLink(props.rsvpLink)) && e.preventDefault()}
+            className={RSVP_BUTTON}
+          >
+            {text('rsvpLabel', '', { as: 'span', singleLine: true })}
+          </a>
+        ) : (
+          <button type="button" data-no-drag onPointerDown={(e) => preview && e.stopPropagation()} onClick={() => preview && setReplying(true)} className={RSVP_BUTTON}>
+            {text('rsvpLabel', '', { as: 'span', singleLine: true })}
+          </button>
+        )}
+        {replying && <RsvpForm onClose={() => setReplying(false)} />}
         {text('signoff', 'mt-14 max-w-[300px] font-display text-[22px] leading-snug whitespace-pre-wrap italic')}
         {text('thanks', 'mt-4 font-dev text-foil text-[34px]', { singleLine: true })}
         <BlessingForm />

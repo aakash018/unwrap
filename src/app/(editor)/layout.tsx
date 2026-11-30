@@ -6,7 +6,7 @@ import { engineFonts } from "@/lib/engine-fonts";
 import PageProgress from "@/components/PageProgress";
 
 export const metadata: Metadata = {
-  title: { default: "Unwrap", template: "%s · Unwrap" },
+  title: { default: "Unwrap कोसेली", template: "%s · Unwrap कोसेली" },
   robots: { index: false, follow: false },
 };
 

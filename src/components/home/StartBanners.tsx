@@ -7,7 +7,7 @@ import Image from "next/image";
 import { COVERS } from "@/covers";
 import NewGift from "./NewGift";
 import NewInvitation from "./NewInvitation";
-import { CARD } from "./styles";
+import { HEADING } from "./styles";
 
 const ROW =
   "group flex w-full cursor-pointer items-center gap-3 rounded-[10px] p-2 text-left transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-wine";
@@ -25,8 +25,8 @@ const Chevron = () => (
 
 export default function StartBanners({ name }: { name: string }) {
   return (
-    <section aria-label="Start something new" className={`${CARD} px-5 pt-5 pb-3`}>
-      <h2 className="text-base font-semibold tracking-[-0.01em]">Start something new</h2>
+    <section aria-label="Start something new" className="border-t border-line px-5 pt-5 pb-3">
+      <h2 className={HEADING}>Start something new</h2>
       <div className="-mx-2 mt-3 flex flex-col">
         <NewGift name={name} className={ROW}>
           <Picture of="love-sky" />

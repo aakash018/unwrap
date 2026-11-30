@@ -7,8 +7,9 @@
 // For now the blessing only lives on the guest's own screen; saving it for
 // the couple needs the backend (not built yet).
 
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { sendBlessing } from '../blessings';
+import { RsvpContext } from './rsvp';
 
 const MAX = 80; // a blessing is short: it has to fit under a lantern
 
@@ -16,6 +17,7 @@ const FIELD =
   'w-full border-0 border-b border-[#E8C27A]/50 bg-transparent px-1 py-2 text-center text-[#F7E9D2] outline-none placeholder:text-[#F7E9D2]/40 focus:border-[#E8C27A]';
 
 export default function BlessingForm() {
+  const rsvp = useContext(RsvpContext); // (on a published invitation: keeps it for the couple)
   const [step, setStep] = useState('closed'); // 'closed' → 'writing' → 'sent'
   const [text, setText] = useState('');
   const [name, setName] = useState('');
@@ -24,6 +26,7 @@ export default function BlessingForm() {
     e.preventDefault();
     if (!text.trim() || !name.trim()) return;
     sendBlessing({ name: name.trim(), text: text.trim() });
+    rsvp?.bless(name.trim(), text.trim()).catch(() => {});
     setStep('sent');
     setText('');
   };

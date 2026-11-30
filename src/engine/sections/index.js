@@ -155,9 +155,11 @@ export const SECTIONS = {
         },
         { title: "RSVP", text: "Please let us know by 20 November." },
       ],
-      rsvpLabel: "RSVP on WhatsApp",
+      rsvpLabel: "RSVP",
+      rsvpMode: "form", // "form": our own RSVP (RsvpForm.jsx) · "link": rsvpLink
       rsvpLink: "",
-      signoff: "With love,\nthe Khanal & Khadka families",
+      // (the families' names, if given when it was made: templates/start.js)
+      signoff: "With love and gratitude,\nfrom both our families",
       thanks: "धन्यवाद",
     },
     Component: DetailsSection,

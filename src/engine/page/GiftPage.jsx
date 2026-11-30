@@ -12,7 +12,8 @@
 //   column        – how wide the layout is (layouts.js): everything else is
 //                   placed in it, in the middle of the page.
 
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
+import { CeremoniesContext, ceremoniesOf } from '../sections/details/rsvp';
 import { StageContext, PageWidthContext } from '../sections/StoryScene';
 import BlockView from './BlockView';
 import ThemeLayer from '../themes/ThemeLayer';
@@ -25,6 +26,7 @@ export default function GiftPage({ page, zoom = 1, screenHeight = PAGE_HEIGHT, w
   // exactly one screen tall, or taller if the elements go further down
   const theme = THEMES[page.theme] ?? THEMES.plain;
   // (a theme with a top and a bottom scene needs room for both: minHeight)
+  const ceremonies = useMemo(() => ceremoniesOf(page.blocks), [page.blocks]); // (for the RSVP form)
   const height = usePageHeight(pageRef, page.blocks, zoom, { room: 80, min: Math.max(screenHeight, theme.minHeight ?? 0), step: 1, sectionRoom: 0 });
 
   return (
@@ -51,9 +53,11 @@ export default function GiftPage({ page, zoom = 1, screenHeight = PAGE_HEIGHT, w
       {/* story sections pin to one screen of this device, and fill its width */}
       <StageContext.Provider value={screenHeight}>
         <PageWidthContext.Provider value={width}>
-          {page.blocks.map((block) => (
-            <BlockView key={block.id} block={block} pageWidth={width} column={column} />
-          ))}
+          <CeremoniesContext.Provider value={ceremonies}>
+            {page.blocks.map((block) => (
+              <BlockView key={block.id} block={block} pageWidth={width} column={column} />
+            ))}
+          </CeremoniesContext.Provider>
         </PageWidthContext.Provider>
       </StageContext.Provider>
     </div>

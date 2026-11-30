@@ -5,8 +5,8 @@
 // and the finale's lantern layer (which called listenForBlessings) sends a
 // lantern up carrying it.
 //
-// For now blessings live only on the guest's screen. Keeping them for the
-// couple (a keepsake, a soft RSVP) needs the backend, which isn't built yet.
+// On a published invitation the form also keeps the blessing for the couple
+// (BlessingForm.jsx, through RsvpContext).
 
 let listener = null;
 

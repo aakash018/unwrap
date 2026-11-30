@@ -54,7 +54,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         <Logo />
 
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-8">
-          <h1 className="text-4xl leading-tight font-semibold tracking-tight">Sign in to Unwrap</h1>
+          <h1 className="text-4xl leading-tight font-semibold tracking-tight">Sign in to Unwrap कोसेली</h1>
           <p className="mt-4 text-soft">Make an invitation or a gift, then send it as one link.</p>
 
           {message && (

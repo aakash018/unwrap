@@ -8,13 +8,29 @@ import { readyMade } from '../ready-made';
 import { newId } from '../utils/newId';
 import { FORMAT, withEventIds } from '../page/format';
 
-// names: ['Soni', 'Aaku'], if they're already known
-export function startInvitation(template, names) {
+// The sign-off at the end, with the families' names: "With love,\nthe Sharma &
+// Thapa families" (or "the Sharma family"). With none, the template's own
+// ("With love and gratitude,\nfrom both our families"; it can be changed on
+// the page).
+function signoffWith(signoff, families) {
+  const [a, b] = (families ?? []).map((name) => name?.trim()).filter(Boolean);
+  if (!a) return signoff;
+  const greeting = signoff.split('\n')[0];
+  return `${greeting}\nthe ${b ? `${a} & ${b} families` : `${a} family`}`;
+}
+
+// names: ['Soni', 'Aaku'], and families: ['Sharma', 'Thapa'], if they're
+// already known (either may be missing)
+export function startInvitation(template, names, families) {
   const [name1, name2] = names ?? [];
   const known = name1 && name2 && { hero: { name1, name2 }, gardenHero: { name1, name2 }, couple: { names: `${name1} & ${name2}` } };
   const chapters = TEMPLATES[template]
     .chapters()
-    .map(({ type, props }) => withEventIds({ id: newId(), type, props: { ...props, ...(known ? known[type] : {}) } }));
+    .map(({ type, props }) => {
+      const filled = { ...props, ...(known ? known[type] : {}) };
+      if (type === 'details') filled.signoff = signoffWith(filled.signoff, families);
+      return withEventIds({ id: newId(), type, props: filled });
+    });
   return { format: FORMAT, kind: 'invitation', template, chapters };
 }
 

@@ -168,6 +168,19 @@ const sceneFor = (screen, look) => {
   return scenes.get(key);
 };
 
+// The couple's initials from their names, for the photo's place until there's
+// a photo: "Soni & Aaku" → "S & A" ("and" and " र " work too; one name: its
+// first letter).
+export function monogramOf(names) {
+  const parts = String(names ?? '')
+    .split(/\s*&\s*|\s+and\s+|\s+र\s+/i)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  // (a whole letter: सी, not स)
+  const first = (part) => (typeof Intl.Segmenter === 'function' ? [...new Intl.Segmenter().segment(part)][0]?.segment : Array.from(part)[0])?.toUpperCase() ?? '';
+  return parts.length ? parts.slice(0, 2).map(first).join(' & ') : '';
+}
+
 export default function CoupleSection({ props, onChange, isEditing, preview }) {
   const text = sectionText(props, onChange, isEditing);
   const screen = useContext(StageContext); // the viewer's screen height (page px)
@@ -199,7 +212,7 @@ export default function CoupleSection({ props, onChange, isEditing, preview }) {
             <img src={props.photo} alt={props.photoAlt || 'The couple'} className="size-full object-cover" draggable={false} />
           ) : (
             <div className="flex size-full flex-col items-center justify-center gap-2 px-8 text-center text-[#8E3B2A]/70">
-              <span className="font-display text-[44px] italic">S &amp; A</span>
+              <span className="font-display text-[44px] italic">{monogramOf(props.names)}</span>
               {!preview && <span className="font-sans text-[12px]">Add your photo in the panel on the left</span>}
             </div>
           )}

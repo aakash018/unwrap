@@ -2,6 +2,18 @@
 
 Read `README.md` for setup and the folder map.
 
+- **Name:** "Unwrap कोसेली" (कोसेली, koseli: "a gift" in Nepali; founder, 29
+  Nov 2026). The logo (`components/Logo.tsx`) is "unwrap" then कोसेली,
+  lighter. On every page load (refreshes too, not when moving between pages), a
+  little gift box pops in, its
+  lid flies off, the letters leap out one at a time, last first (p … u), each
+  landing in its place, then the box shrinks away and कोसेली settles in (`.logo-intro` in
+  app/(site)/globals.css; `data-logo-seen`, set by the site layout after it plays, stops replays
+  between pages; still with reduced
+  motion; a looping glint and a looping lid were tried and not liked);
+  page titles end
+  "· Unwrap कोसेली"; in plain ASCII, "Unwrap Koseli".
+
 - **Founder:** Aakash. Code must stay easy for him to read: plain names, one
   component per file, a short comment at the top of every file.
 - **Stack:** Next.js (App Router) + TypeScript + Tailwind v4 + Supabase.
@@ -252,46 +264,99 @@ Read `README.md` for setup and the folder map.
   a gift for an occasion, a wedding once in a lifetime, so no wall of
   numbers; then "childish, like a school project": redesigned on a Claude
   Design canvas, "Unwrap dashboard", https://claude.ai/artifact/5CPRBsnSjC7g65W6ZtVgP1).
-  White cards on a soft grey (`bg-canvas`, `CARD` in `home/styles.ts`),
-  max 1200 px: a greeting (date, नमस्ते, name) with Wedding invitation and
-  New gift; on the left a card about what's happening (`Mood.tsx`, chosen in
-  the page) and Yours (`Yours.tsx`); on the right Coming up and Start
-  something new (under them on a phone). The first card: the cover, a status
-  line with a dot, the title, a sentence, a row of 2–3 numbers, then Copy
-  link · Edit · Preview. Which one: a live wedding (pulsing Live; opens,
-  today, days to go), else a gift opened this week (sweet: "Soni opened your
-  gift"), else one sent this week and not opened (amber "Sent · not opened
-  yet"), else a special day within 30 days ("Soni's birthday is in 9 days" →
-  the right ready-made, name filled in), else "Who deserves a little
-  surprise?" with three ready-made covers. Yours: covers with one status
-  line each, All · Gifts · Invitations tabs when there are both, and a ···
-  menu (`YoursCard.tsx`: Edit, Preview, Publish, Share link, Delete; Plain
-  gifts get a cover in their own colour with their title). Coming up
-  (`ComingUp.tsx`): a small calendar date per special day, how soon (a rose
-  chip within 14 days), Add, × on hover to forget. After publishing a gift,
-  Publish offers to remember the person's birthday or anniversary
-  (`RememberDay.tsx`). Special days are `special_days` in the database
-  (`lib/special-days.ts`; international dates for now, `calendar` ready for
-  BS). Opens are recorded by the opened page itself (`noteOpen`, once a
-  visit; not the sender's own, not link-preview bots). The New gift and New
-  invitation boxes (`Dialog.tsx`: a title with a line under it, and
-  `DialogFooter`, a grey strip with Cancel and the main button that stays put
-  while a tall box scrolls) pick from cards with a tick on the chosen one.
-  Not yet: RSVP numbers
-  on the wedding card, email reminders, BS dates, Nepali festival dates.
+  Look 4 from the canvas's "Premium Home" page (founder, 29 Nov 2026, after
+  grey ("bland"), colour washes ("too much"), a Canva-like panel, ivory &
+  plum, two columns ("offsetting") and an artwork hero; gradient glows "look
+  AI generated"; fonts stay Hanken Grotesk only): a band across the top of
+  deep plum with the wedding's painted lanterns, softened, and a paper grain
+  (`home/Banner.tsx`), an edge-to-edge frosted glass bar on it with just the
+  name and your initial (`home/GlassBar.tsx`), the greeting and Wedding
+  invitation / New gift in white (`ON_DARK`, `ON_DARK_MAIN`), then white
+  cards (`CARD`) on off-white (`bg-canvas`) rising over the band's edge: on
+  the left what's happening (`Mood.tsx`: the cover, a coloured status line,
+  the title, a sentence, 2–3 numbers in a boxed row, the buttons) and Yours
+  (`Yours.tsx`); on the right Coming up and Start something new
+  (`StartBanners.tsx`). The Replies page has the same band and bar. Which
+  card: a live wedding (pulsing Live; opens, coming, veg · non-veg, See
+  replies), else a gift opened this week (sweet: "Soni opened your gift"),
+  else one sent this week and not opened ("Sent · not opened yet"), else a
+  special day within 30 days ("Soni's birthday is in 9 days" → the right
+  ready-made, name filled in), else "Who deserves a little
+  surprise?" with three ready-made covers. Yours: a table (29 Nov 2026:
+  a wall of covers "doesn't mean anything"): a small cover, the name and what
+  it is ("Gift for Prabin", "Wedding invitation · Hindu Wedding"), a status
+  (StatusMark: green live/opened, amber not opened yet, grey draft/ended), opens,
+  edited, and the ··· menu (`YoursMenu.tsx`: Edit, Preview, Replies, Publish,
+  Share link, Delete; also `statusOf`); a row opens its own page (below); sort by the headers;
+  8 rows, then "Show all"; All · Gifts · Invitations tabs when there are
+  both. On a phone only the name and the menu show. The table is
+  `components/DataTable.tsx`, reusable: TanStack Table (`@tanstack/react-table`)
+  with the site's look; columns are TanStack `ColumnDef`s with
+  `meta.className` (widths, "hidden sm:table-cell") and `meta.label`.
+- **A gift's or invitation's own page** (`/gifts/[id]`, `/invitations/[id]`,
+  `components/details/DetailsPage.tsx`, data from `lib/project-details.ts`;
+  29 Nov 2026): same band and glass bar as Home; on the band how it is
+  (StatusMark), its name, what it is, and Copy link / Publish, Publish
+  changes, Edit, Preview, ··· (Share link, Delete) (`DetailActions.tsx`); a
+  card with the cover and facts; one "How it's going" card: the numbers in a
+  plain row (gift: opened, last, first; invitation: opened, replied, coming,
+  blessings), the opens chart only with 5+ opens on 3+ days
+  (`OpensChart.tsx`), and "What happened" (opens grouped by day, replies,
+  blessings); for an invitation the blessings right under it (founder, 30 Nov 2026: they
+  were "way down below") and the RSVP card full width below (`Replies.tsx` at `#replies`:
+  coming per ceremony, every reply on the shared DataTable, CSV download;
+  `/invitations/[id]/replies` redirects there). Before it's
+  published: a line saying what will show. Blessings are kept for the couple:
+  BlessingForm calls `bless` on RsvpContext → `sendBlessing`
+  (app/projects/rsvp.ts) → `send_blessing`; hidden ones aren't listed.
+- **Not looking AI-made** (founder, 29 Nov 2026, after
+  https://blog.interfacekit.io/what-makes-a-website-look-ai-generated): no
+  colour-glow gradients, no pills for labels (status is `components/StatusMark.tsx`:
+  a dot and words, one colour per meaning everywhere: live green, waiting
+  amber, quiet grey; lighter shades on the band), no tiles of numbers, no
+  chart of nothing, fewer cards (Home's Coming up and Start share one), one
+  heading size (`HEADING` in home/styles.ts), shared components (DataTable,
+  StatusMark), and loading screens (`home/LoadingPage.tsx`, `loading.tsx` on
+  Home and the details pages).
+- **RSVP** (27 Nov 2026). On the invitation itself: the gold RSVP button at
+  the end of "Things to know" opens a sheet (`sections/details/RsvpForm.jsx`:
+  plain and clean, one simple font in the invitation's night blue and soft
+  gold; a fancy reply card with foil capitals was tried and rejected,
+  founder 27 Nov 2026), Coming / Can't come: their name, how many are coming to
+  each ceremony (0 = can't come), meals veg / non-veg (they follow the
+  number of people), phone and a note (optional). Sent with `send_rsvp` (the
+  database checks the ceremonies and the counts; at most 10 a reply on the
+  open link) through `app/projects/rsvp.ts` → `lib/rsvp-store.ts`. The phone
+  keeps the reply and its edit key (localStorage), so a guest who comes back
+  sees "See you there" and can change it (the same row is updated). How the
+  form gets what it needs: `CeremoniesContext` (GiftPage, from the events
+  chapter; `ceremonies.js` for the server) and `RsvpContext` (only on a
+  published link, `OpenPublished`); in a preview it says replies are
+  collected once published. The couple: Home's live-wedding card shows
+  opens, people coming, veg · non-veg and See replies; every invitation's
+  ··· menu has Replies, which goes to the invitation's own page (`#replies`:
+  `components/home/Replies.tsx`, the totals, each ceremony, every reply in a
+  table and a CSV download).
+  In the editor (Things to know): RSVP "On the invitation" (default,
+  `rsvpMode: 'form'`) or "My own link" (`rsvpLink`, WhatsApp etc.; older
+  invitations with a link keep it). Not yet: personal guest links (`guests`,
+  `?to=`), closing the RSVP on a date (`rsvp_by` exists), reminders.
 - **Links:** `/g/…` (gifts) and `/i/…` (invitations) open the built-in demos
   (`lib/demos.ts`) or else the published page (`open_page`), with a link
   preview worked out from it (`previewOf` in link-preview.ts).
 - **Look** (founder, 25 Nov 2026: the first dashboard was "very very bad", the
-  second "childish and trash", to come back to later): white page, plain
-  lists, Hanken Grotesk only, ink with one accent (`wine`) and `leaf` for
-  live. No beige, badges or boxes in boxes. (Home since 27 Nov 2026: plain
-  white cards on light grey, see Home above.)
+  second "childish and trash"): Hanken Grotesk only, ink, plum (`wine`)
+  for accents and what's in focus, `leaf` for live. No badges or
+  boxes in boxes. Since 29 Nov 2026 Home is canvas look 4 (see Home above).
 - **Database** (`supabase/migrations/20261126120000_first_tables.sql`, 26 Nov
   2026; applied to Supabase the same day; `projects` and publishing are used by
   the app, the rest (guests, RSVP, blessings, opens, media) not yet. Later
   files in supabase/migrations: drafts up to 10 MB; a code stays used even if
   its project is deleted (it used to be freed, so one code could be reused).
+  House codes (`…_house_codes.sql`, 29 Nov 2026): a publish code that never
+  runs out, tied to one account (`house_codes`, added by hand with psql,
+  never written in this repository); publish() then records a used
+  `HOUSE-…` activation code for that project.
   The database is reached through the IPv4 pooler: host
   `aws-1-ap-southeast-2.pooler.supabase.com`, port 5432, user
   `postgres.<project ref>`, password `SUPABASE_DB_PASSWORD` in .env.local (the

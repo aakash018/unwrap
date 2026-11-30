@@ -14,7 +14,7 @@ import Opening from "./Opening";
 const DemoView = dynamic(() => import("@/engine/Demo"), { ssr: false });
 
 export default function Open({ demo }: { demo: Demo }) {
-  const { template, theme, readyMadeId, names, toName, fromName, color } = demo;
+  const { template, theme, readyMadeId, names, families, toName, fromName, color } = demo;
   // an invitation: keep the first words until the engine and its fonts have loaded
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -31,7 +31,7 @@ export default function Open({ demo }: { demo: Demo }) {
     };
   }, [template]);
 
-  const view = <DemoView template={template} theme={theme} readyMadeId={readyMadeId} names={names} toName={toName} fromName={fromName} />;
+  const view = <DemoView template={template} theme={theme} readyMadeId={readyMadeId} names={names} families={families} toName={toName} fromName={fromName} />;
   if (!template) {
     return (
       <Loader theme={theme} name={toName}>

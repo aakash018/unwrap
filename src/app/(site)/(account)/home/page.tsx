@@ -1,13 +1,14 @@
-// /home: the signed-in home, laid out like the Claude Design canvas "Unwrap
-// dashboard" (white cards on a soft grey). Used once in a while (a gift for an
-// occasion, a wedding once), so it isn't a wall of numbers: a greeting and
-// the two ways to start, then on the left a card about what's happening
-// (components/home/Mood.tsx) and yours as covers; on the right the special
-// days coming up and "Start something new". On a phone the right side goes
-// under.
+// /home: the signed-in home (Claude Design canvas "Unwrap dashboard", look 4;
+// founder, 29 Nov 2026). Used once in a while (a gift for an occasion, a
+// wedding once), so it isn't a wall of numbers. A band of soft painted
+// lanterns across the top (Banner.tsx; the glass bar on it is the layout's),
+// the greeting and the two ways to start in white, then white cards rising
+// over the band's edge: on the left what's happening (Mood.tsx) and yours; on
+// the right the special days coming up and "Start something new". On a phone
+// the right side goes under.
 
 import type { Metadata } from "next";
-import AccountMenu from "@/components/home/AccountMenu";
+import Banner from "@/components/home/Banner";
 import ComingUp from "@/components/home/ComingUp";
 import Mood, { type MoodOf } from "@/components/home/Mood";
 import MoveDrafts from "@/components/home/MoveDrafts";
@@ -15,14 +16,14 @@ import { NotYetProvider } from "@/components/home/NotYet";
 import NewGift from "@/components/home/NewGift";
 import NewInvitation from "@/components/home/NewInvitation";
 import StartBanners from "@/components/home/StartBanners";
-import { PRIMARY, SECONDARY } from "@/components/home/styles";
+import { CARD, ON_DARK, ON_DARK_MAIN } from "@/components/home/styles";
 import Yours from "@/components/home/Yours";
-import type { Opens } from "@/components/home/YoursCard";
-import Logo from "@/components/Logo";
+import type { Opens } from "@/components/home/YoursMenu";
 import type { TemplateId, ThemeId } from "@/engine/page/types";
 import { today, weekdayDate } from "@/lib/dates";
 import { listProjects, type Listed } from "@/lib/project-store";
 import { statusOf, type Gift, type Invitation } from "@/lib/projects";
+import { replyTotals } from "@/lib/rsvp-store";
 import { listSpecialDays, type SpecialDay } from "@/lib/special-days";
 import { requireUser } from "@/lib/user";
 
@@ -71,49 +72,45 @@ export default async function HomePage() {
   const user = await requireUser("/home");
   const now = today();
   const [projects, days] = await Promise.all([listProjects(), listSpecialDays()]);
-  const cards = projects.map((one) => asCard(one, now));
+  // (the RSVP totals of published invitations)
+  const replies = await replyTotals(projects.filter((one) => one.kind === "invitation" && one.slug).map((one) => one.id));
+  const cards = projects.map((one) => ({ ...asCard(one, now), replies: replies.get(one.id) }));
   const mood = moodOf(cards, new Map(projects.map((one) => [one.id, one.publishedAt])), days);
   const name = firstName(user.name);
 
   return (
     <NotYetProvider>
-      <div className="min-h-dvh bg-canvas">
-        <header className="border-b border-line/80 bg-white">
-          <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-5 sm:px-8">
-            <Logo />
-            <AccountMenu user={user} />
+      <Banner />
+      <main className="mx-auto max-w-[1200px] px-5 pt-9 pb-24 sm:px-8 sm:pt-11">
+        <div className="flex flex-wrap items-end justify-between gap-5 text-white">
+          <div>
+            <p className="text-sm text-white/75">{weekdayDate(now)}</p>
+            <h1 className="mt-1.5 text-[32px] leading-tight font-semibold tracking-[-0.025em] sm:text-[40px]">{name ? `नमस्ते, ${name}` : "नमस्ते"}</h1>
           </div>
-        </header>
-        <main className="mx-auto flex max-w-[1200px] flex-col gap-7 px-5 pt-8 pb-20 sm:px-8 sm:pt-10">
-          <MoveDrafts owner={user.id} />
-          <div className="flex flex-wrap items-end justify-between gap-5">
-            <div>
-              <p className="text-sm text-soft">{weekdayDate(now)}</p>
-              <h1 className="mt-1.5 text-[28px] leading-tight font-semibold tracking-[-0.02em]">{name ? `नमस्ते, ${name}` : "नमस्ते"}</h1>
-            </div>
-            <div className="flex flex-wrap gap-2.5">
-              <NewInvitation className={SECONDARY}>Wedding invitation</NewInvitation>
-              <NewGift name={name} className={`${PRIMARY} gap-2`}>
-                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
-                  <path d="M7 2v10M2 7h10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                </svg>
-                New gift
-              </NewGift>
-            </div>
+          <div className="flex flex-wrap gap-2.5">
+            <NewInvitation className={ON_DARK}>Wedding invitation</NewInvitation>
+            <NewGift name={name} className={`${ON_DARK_MAIN} gap-2`}>
+              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
+                <path d="M7 2v10M2 7h10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+              </svg>
+              New gift
+            </NewGift>
           </div>
+        </div>
 
-          <div className="flex flex-wrap items-start gap-6">
-            <div className="flex min-w-0 flex-[999_1_600px] flex-col gap-6">
-              <Mood mood={mood} name={name} />
-              <Yours cards={cards} />
-            </div>
-            <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-6">
-              <ComingUp days={days} />
-              <StartBanners name={name} />
-            </aside>
+        <div className="mt-8 flex flex-wrap items-start gap-6 sm:mt-16">
+          <div className="flex min-w-0 flex-[999_1_600px] flex-col gap-6">
+            <MoveDrafts owner={user.id} />
+            <Mood mood={mood} name={name} />
+            <Yours cards={cards} />
           </div>
-        </main>
-      </div>
+          {/* (one card for both: fewer boxes) */}
+          <aside className={`${CARD} min-w-0 flex-[1_1_300px]`}>
+            <ComingUp days={days} />
+            <StartBanners name={name} />
+          </aside>
+        </div>
+      </main>
     </NotYetProvider>
   );
 }

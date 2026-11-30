@@ -1,12 +1,15 @@
 // A published invitation or gift, as people open it from its link (the page
 // itself comes from the database: lib/project-store.ts). Like the demos
 // (Open.tsx): a gift opens behind its loader; an invitation shows its first
-// words until the engine and its fonts have loaded.
+// words until the engine and its fonts have loaded, and its RSVP form sends
+// replies to the couple (app/projects/rsvp.ts).
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { noteOpen } from "@/app/projects/actions";
+import { sendBlessing, sendRsvp } from "@/app/projects/rsvp";
+import { RsvpContext } from "@/engine/sections/details/rsvp";
 import Loader from "@/engine/page/Loader";
 import type { Saved } from "@/engine/page/types";
 import Opening from "./Opening";
@@ -27,6 +30,8 @@ export default function OpenPublished({ saved, lines, slug }: { saved: Saved; li
     noteOpen(slug);
   }, [slug]);
   const [ready, setReady] = useState(false);
+  // an invitation's RSVP form and blessings send here
+  const rsvp = useMemo(() => ({ slug, send: (reply: Parameters<typeof sendRsvp>[1]) => sendRsvp(slug, reply), bless: (name: string, message: string) => sendBlessing(slug, name, message) }), [slug]);
   useEffect(() => {
     // a gift: its code starts downloading now (its loader builds it once the bow is drawn)
     if (isGift) {
@@ -49,5 +54,9 @@ export default function OpenPublished({ saved, lines, slug }: { saved: Saved; li
     );
   }
   if (!ready) return <Opening lines={lines} color={COLORS[saved.template] ?? "#565a80"} />;
-  return <Viewer saved={saved} />;
+  return (
+    <RsvpContext.Provider value={rsvp}>
+      <Viewer saved={saved} />
+    </RsvpContext.Provider>
+  );
 }

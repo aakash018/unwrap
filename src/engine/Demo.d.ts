@@ -7,6 +7,7 @@ type Props = {
   theme?: ThemeId;
   readyMadeId?: ReadyMadeId;
   names?: string[];
+  families?: string[];
   toName?: string;
   fromName?: string;
 };

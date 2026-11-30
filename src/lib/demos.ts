@@ -8,6 +8,7 @@ export type Demo = {
   theme?: ThemeId;
   readyMadeId?: ReadyMadeId;
   names?: [string, string]; // an invitation's
+  families?: [string, string]; // …and its families, for its sign-off
   toName?: string; // a gift's
   fromName?: string;
   title: string; // shown in the browser tab and in link previews
@@ -19,6 +20,7 @@ export const DEMO_INVITATIONS: Record<string, Demo> = {
   demo: {
     template: "garden-wedding",
     names: ["Soni", "Aaku"],
+    families: ["Sharma", "Thapa"],
     title: "Soni & Aaku are getting married",
     description: "Tuesday, 1 December 2026 · The Garden, Godawari",
     color: "#565a80",
@@ -26,6 +28,7 @@ export const DEMO_INVITATIONS: Record<string, Demo> = {
   "demo-hindu": {
     template: "hindu-wedding",
     names: ["Soni", "Aaku"],
+    families: ["Sharma", "Thapa"],
     title: "Soni & Aaku are getting married",
     description: "Tuesday, 1 December 2026 · Patan Durbar Square",
     color: "#101540",

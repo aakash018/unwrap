@@ -8,16 +8,87 @@
 @theme inline {
   --font-sans: var(--font-hanken), system-ui, sans-serif;
 
-  --color-ink: #17181a; /* words, and the main buttons */
-  --color-soft: #66686c; /* quieter words */
-  --color-line: #e7e7e8;
-  --color-hover: #f6f6f6;
-  --color-canvas: #f7f7f6; /* behind Home's cards */
-  --color-wine: #6a1a2b; /* only for what's in focus, and for mistakes */
+  --color-ink: #17181a; /* words */
+  --color-soft: #6b6d72; /* quieter words */
+  --color-line: #eceae6;
+  --color-hover: #f3f1ee;
+  --color-canvas: #f7f5f2; /* behind Home's cards (components/home/Banner.tsx is the band at the top) */
+  --color-cream: #ffffff; /* Home's cards */
+  --color-wine: #6a1a2b; /* plum: what's in focus, accents and mistakes */
   --color-leaf: #2f6b4f; /* live */
 }
 
 body {
   background: white;
   color: var(--color-ink);
+}
+
+/* The logo's opening (components/Logo.tsx; founder, 30 Nov 2026: "unwrap"
+   comes out of the gift box in a quirky, cute way and the box disappears;
+   on every page load, refreshes too; not on a loop). In about 2.5 s: the little box
+   pops in, its lid flies off, then the letters leap out of it one at a time,
+   last letter first (p, a, r, w, n, u): each arcs up out of the box and lands
+   in its place with a little squash; when the last one is out the box
+   takes a little bow and shrinks away while कोसेली writes itself in from
+   left to right. Not again when moving between pages
+   inside the app (the site layout's script marks <html data-logo-seen> once
+   it has played). Never with reduced motion. */
+@keyframes logo-box-in {
+  from { opacity: 0; transform: translateY(4px) scale(0.5); }
+}
+@keyframes logo-box-out {
+  0% { opacity: 1; transform: none; }
+  28% { opacity: 1; transform: translateY(1px) scale(1.12, 0.84); }
+  100% { opacity: 0; transform: translateY(6px) scale(0.25) rotate(-12deg); }
+}
+@keyframes logo-lid-pop {
+  60% { opacity: 1; }
+  to { opacity: 0; transform: translate(-3px, -13px) rotate(-40deg); }
+}
+@keyframes logo-letter {
+  0% { opacity: 0; transform: translate(var(--from), 6px) scale(0.3); }
+  20% { opacity: 1; transform: translate(calc(var(--from) * 0.8), -14px) scale(0.85) rotate(-8deg); }
+  55% { transform: translate(calc(var(--from) * 0.35), -22px) scale(1.05) rotate(4deg); }
+  84% { transform: translate(0, 1px) scale(1.08, 0.88); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes logo-write {
+  from { opacity: 0.3; clip-path: inset(-30% 100% -30% 0); transform: translateX(-6px); }
+  to { opacity: 1; clip-path: inset(-30% 0 -30% 0); transform: none; }
+}
+.logo-intro .box {
+  transform-origin: center bottom;
+  animation:
+    logo-box-in 320ms cubic-bezier(0.34, 1.56, 0.64, 1) 80ms both,
+    logo-box-out 520ms cubic-bezier(0.55, 0, 0.6, 1) 1950ms forwards;
+  will-change: transform, opacity;
+}
+.logo-intro .lid {
+  transform-box: fill-box;
+  transform-origin: left bottom;
+  animation: logo-lid-pop 420ms cubic-bezier(0.2, 0.8, 0.3, 1) 480ms forwards;
+}
+.logo-intro .letter {
+  display: inline-block;
+  will-change: transform, opacity;
+  transform-origin: center bottom;
+  animation: logo-letter 560ms ease-out calc(650ms + var(--j) * 140ms) both;
+}
+.logo-intro .koseli {
+  display: inline-block;
+  animation: logo-write 750ms cubic-bezier(0.22, 1, 0.36, 1) 2200ms both;
+}
+:root[data-logo-seen] .logo-intro .box {
+  display: none;
+}
+:root[data-logo-seen] .logo-intro * {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-intro .box {
+    display: none;
+  }
+  .logo-intro * {
+    animation: none !important;
+  }
 }
