@@ -140,12 +140,20 @@ Read `README.md` for setup and the folder map.
   box's pictures, films and petals. It always stays at least 4 s after the
   link was opened (founder, 26 Nov 2026: "no matter what"), then until all are
   done; something that fails counts as done, and only something stuck opens it
-  at 20 s anyway. While the bow draws (to 2.65 s, `DRAWN`) nothing heavy runs:
+  at 20 s anyway. While the bow draws (2.3 s, `DRAW`) nothing heavy runs:
   its drawing is a main-thread animation and stuttered on first open (founder,
   26 Nov 2026). So the gift is only built then (`built` in Loader; its code
   still downloads from the start, Open.tsx), and the theme's stills and the
-  box's petals wait for `whenQuiet()` (ready.js); the bow starts at 0.45 s,
-  after the page's own code has started. A box tapped before its films are here wiggles until they are. The
+  box's petals wait for `whenQuiet()` (ready.js). The bow starts once the
+  page has hydrated (`.is-drawing`; until then every loader animation is
+  paused and only the deep colour shows): it used to start at a fixed 0.45 s,
+  which was after the page's code on localhost but in the middle of the draw
+  on a real connection, so it was smooth locally and stuttered in production
+  (founder, 30 Nov 2026). Measured with a production build (`next start`),
+  CPU 4× slower, 150–300 ms network delay, in a visible Chrome window
+  (headless Chrome stops drawing frames after ~1 s, so its numbers are wrong):
+  before, 60–130 ms stalls from hydration during the draw; after, none. The
+  cost: the gift opens ~0.6–1.3 s later on slow connections. A box tapped before its films are here wiggles until they are. The
   bow comes undone, the words drift up, the gift shows through. The name and
   words are saved with the gift (`opening: { name, words }`), set in the editor's
   "Opening" section with one-tap suggestions; the editor's Preview shows the
@@ -282,7 +290,15 @@ Read `README.md` for setup and the folder map.
   else one sent this week and not opened ("Sent · not opened yet"), else a
   special day within 30 days ("Soni's birthday is in 9 days" → the right
   ready-made, name filled in), else "Who deserves a little
-  surprise?" with three ready-made covers. Yours: a table (29 Nov 2026:
+  surprise?" with three ready-made covers. A special day that is today sits at the
+  top of Coming up as its own row (`home/TodayDay.tsx`, 30 Nov 2026): the
+  cover of the ready-made that fits it (`READY_MADE_FOR` in lib/projects.ts,
+  also used by Mood), "Today", whose day, and a full-width "Make a gift for
+  Soni" that opens New gift with the name and that ready-made chosen. Once a
+  gift for them exists (same "For" name, edited in the last 30 days:
+  `giftsForToday` in home/page.tsx) the row follows it: Draft → "Publish and
+  send" (the Publish box), changed since → "Publish changes", sent → "Copy the
+  link again", opened → Details. Yours: a table (29 Nov 2026:
   a wall of covers "doesn't mean anything"): a small cover, the name and what
   it is ("Gift for Prabin", "Wedding invitation · Hindu Wedding"), a status
   (StatusMark: green live/opened, amber not opened yet, grey draft/ended), opens,

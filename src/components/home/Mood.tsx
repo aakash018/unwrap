@@ -17,7 +17,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import type { ReadyMadeId, TemplateId, ThemeId } from "@/engine/page/types";
 import { fromToday, longDate, today } from "@/lib/dates";
-import { detailsUrl, editUrl, repliesUrl, shareUrl, type Gift, type Invitation } from "@/lib/projects";
+import { detailsUrl, editUrl, READY_MADE_FOR, repliesUrl, shareUrl, type Gift, type Invitation } from "@/lib/projects";
 import type { SpecialDay } from "@/lib/special-days";
 import StatusMark from "../StatusMark";
 import Cover from "./Cover";
@@ -32,9 +32,6 @@ export type MoodOf =
   | { kind: "sent"; one: Gift & Opens }
   | { kind: "day"; day: SpecialDay }
   | { kind: "start" };
-
-// what to start from for each kind of day
-const START_FOR = { birthday: "ready:birthday-garden", anniversary: "ready:anniversary-lake", day: "ready:love-sky" };
 
 const short = (day: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(Date.parse(`${day}T00:00:00Z`));
 const shortIso = (iso: string) => short(today(Date.parse(iso)));
@@ -198,12 +195,12 @@ export default function Mood({ mood, name }: { mood: MoodOf; name: string }) {
     const extra = day.turns ? (day.kind === "birthday" ? `${day.person} turns ${day.turns}. ` : day.kind === "anniversary" ? `${day.turns} ${day.turns === 1 ? "year" : "years"} together. ` : "") : "";
     return (
       <Hero
-        art={{ of: START_FOR[day.kind].replace("ready:", "") as ReadyMadeId }}
+        art={{ of: READY_MADE_FOR[day.kind] }}
         status={<StatusMark tone="quiet">Coming up · {short(day.next)}</StatusMark>}
         title={dayTitle(day)}
         words={<>{extra}Make something they&apos;ll keep.</>}
         actions={
-          <NewGift name={name} className={PRIMARY} preset={{ to: day.person, start: START_FOR[day.kind] }}>
+          <NewGift name={name} className={PRIMARY} preset={{ to: day.person, start: `ready:${READY_MADE_FOR[day.kind]}` }}>
             Make something for {day.person}
           </NewGift>
         }

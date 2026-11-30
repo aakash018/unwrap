@@ -24,7 +24,15 @@ export const THEMES: { id: ThemeId; name: string }[] = [
 // (their names live with the engine: engine/ready-made/names.js)
 export const READY_MADE = READY_MADE_NAMES as { id: ReadyMadeId; name: string; note: string }[];
 
-export const templateName = (id: TemplateId) => TEMPLATES.find((template) => template.id === id)?.name ?? id;
+// The ready-made gift that fits a special day (lib/special-days.ts): Home's
+// "Make something for Soni" starts from it.
+export const READY_MADE_FOR: Record<"birthday" | "anniversary" | "day", ReadyMadeId> = {
+  birthday: "birthday-garden",
+  anniversary: "anniversary-lake",
+  day: "love-sky",
+};
+
+export const templateName =(id: TemplateId) => TEMPLATES.find((template) => template.id === id)?.name ?? id;
 export const themeName = (id: ThemeId) => THEMES.find((theme) => theme.id === id)?.name ?? id;
 
 // draft = not sent yet · live = people can open it · past = its day is over

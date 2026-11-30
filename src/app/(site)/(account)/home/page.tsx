@@ -20,7 +20,7 @@ import { CARD, ON_DARK, ON_DARK_MAIN } from "@/components/home/styles";
 import Yours from "@/components/home/Yours";
 import type { Opens } from "@/components/home/YoursMenu";
 import type { TemplateId, ThemeId } from "@/engine/page/types";
-import { today, weekdayDate } from "@/lib/dates";
+import { daysBetween, today, weekdayDate } from "@/lib/dates";
 import { listProjects, type Listed } from "@/lib/project-store";
 import { statusOf, type Gift, type Invitation } from "@/lib/projects";
 import { replyTotals } from "@/lib/rsvp-store";
@@ -68,6 +68,21 @@ function moodOf(cards: ((Invitation | Gift) & Opens)[], published: Map<string, s
   return { kind: "start" };
 }
 
+// The gift made for each special day that is today (TodayDay.tsx): one for that
+// person (by name, as typed in "For"), made or changed in the last month, the
+// latest. A gift from last year's birthday doesn't count.
+function giftsForToday(days: SpecialDay[], cards: ((Invitation | Gift) & Opens)[], now: string) {
+  const sameName = (a?: string, b?: string) => !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
+  const gifts: Record<string, Gift & Opens> = {};
+  for (const day of days.filter((one) => one.inDays === 0)) {
+    const gift = cards
+      .filter((one): one is Gift & Opens => one.kind === "gift" && sameName(one.toName, day.person) && daysBetween(one.edited, now) <= 30)
+      .sort((a, b) => b.edited.localeCompare(a.edited))[0];
+    if (gift) gifts[day.id] = gift;
+  }
+  return gifts;
+}
+
 export default async function HomePage() {
   const user = await requireUser("/home");
   const now = today();
@@ -106,7 +121,7 @@ export default async function HomePage() {
           </div>
           {/* (one card for both: fewer boxes) */}
           <aside className={`${CARD} min-w-0 flex-[1_1_300px]`}>
-            <ComingUp days={days} />
+            <ComingUp days={days} name={name} gifts={giftsForToday(days, cards, now)} />
             <StartBanners name={name} />
           </aside>
         </div>
