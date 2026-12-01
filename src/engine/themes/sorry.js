@@ -1,544 +1,350 @@
-// Sorry · माफ गर — "the rain window"
+// Sorry · माफ गर — "autumn dusk"
 //
-// Inside a Kathmandu house on a monsoon evening, waiting for the rain to stop
-// (founder, 1 Dec 2026: light and dark together; the first two tries, a dark
-// night and then a grey rainy sky, both felt flat). The room is light: a warm
-// lime-washed wall lit by a diyo. The dark is outside: a carved wooden window
-// onto blue rain over Patan's rooftops. An apology is the rain; being forgiven
-// is the sun coming back, so the page ends at a second window where it has.
+// A feeling more than a place (founder, 1 Dec 2026: "a sad warm feel, to show
+// the person really feels they were wrong"): an autumn evening, the sun going
+// down, a tree letting its leaves go. Warm, but something is ending. Made like
+// Love, Birthday and Anniversary: painted, printed on lokta paper, in three
+// parts so it works for a page of any length. (It replaced a rainy theme that
+// tried three times and never felt premium; mocked first on the design canvas,
+// "Unwrap dashboard" › Sorry theme.)
 //
-//   TOP     – the first screen: the carved window (on a computer, to the right
-//             of the words), blue rain outside, drops running down the glass,
-//             a lit brass diyo and a pot of jasmine on the sill, a sprig of
-//             jasmine hanging over the corner.
-//   MIDDLE  – grows with the page: the lime-washed wall, warm and calm, so
-//             what the sender writes reads clearly.
-//   BOTTOM  – always the last screen: a wider window, the rain over, golden
-//             light on wet roofs and a faint rainbow; a cup of chiya steaming
-//             and a folded paper boat on its sill; the red clay of the wall's
-//             foot (Newari houses are white above, red below).
+//   TOP     – the first screen: a dusky mauve-rose sky with long clouds lit
+//             gold from below, a dark tree on the left reaching a branch
+//             across the top, full of amber, rust and gold leaves.
+//   MIDDLE  – grows with the page: the sky warming to peach as you go down,
+//             leaves falling past the words the whole way.
+//   BOTTOM  – always the last screen: the sun low over layered rust hills, a
+//             small house with one warm lit window and a path up to it, a
+//             tree by it with its last leaves, leaves piled in front. Come home.
 //
 // Where they're drawn (see ThemeLayer.jsx for the canvases):
-//   layers[0] – what's outside the windows (only seen through the glass)
-//   layers[1] – lights outside, out of focus (nearer, so they slide more)
-//   backdrop  – the room: the wall, the window frames with their glass cut
-//               out, the sills and what stands on them
-//   scene     – the rain on the glass, the fog, the flames, the steam, the boat.
+//   layers[0] – the sky and its clouds, far     layers[1] – far leaves, faint
+//   layers[2] – the tree, nearest               backdrop  – the hills, the
+//               house, the sun (pinned to the page's end)
+//   scene     – the falling leaves, the window's light, and the easter eggs.
 //
 // Easter eggs:
-//   draw on the glass  – the fog on the window wipes away where your finger
-//                        goes (write a name, or a heart); it slowly fogs over again
-//   tap the diyo       – the flame flares up
-//   tap the jasmine    – a few flowers fall
-//   tap the paper boat – it rocks, and a small heart rises from it
-//   every hidden message found (celebrate) – the rain stops, the fog clears,
-//                        the sky outside turns gold and sunlight falls across the wall
+//   tap a falling leaf  – you catch it: it stops, glows, and floats away
+//   tap the tree        – it shakes, and a flurry of leaves comes down
+//   tap or sweep a pile – the leaves fly up and settle again
+//   drag across the sky – the falling leaves swirl round your finger
+//   tap the lit window  – a second light comes on inside
+//   every hidden message found (celebrate) – the sun breaks through, warm
+//                         light over everything, and the tree comes into blossom
 
-import { glow, stamp, rand, seeded } from './draw';
+import { glow, sprite, stamp, rand, seeded } from './draw';
 import { paintedSky } from '../sections/texture';
 import { printOnPaper } from '../sections/paper';
-import { town } from '../sections/temple';
-import { branch } from '../sections/garden/sky';
 
-const TOP = 840; // the top scene's height
-const BOTTOM = 760; // the bottom scene's height
-const PAPER = 0.55; // how strongly the lokta paper shows
-const OUTSIDE_DEPTH = 0.15; // the parallax depth of the world outside
-const LIGHTS_DEPTH = 0.35; // …and of the blurred lights in it
-const WALL = '#EEE4D3';
-const WOOD = { base: '#5C3B26', dark: '#3A2416', light: '#86593A' };
+const TOP = 844; // the top scene's height
+const BOTTOM = 820; // the bottom scene's height
+const PAPER = 0.6; // how strongly the lokta paper shows
+const LEAVES = ['#D98A2E', '#B4532A', '#E7B04B', '#9C3A2C', '#C86A2C', '#7A3B24'];
+const BARK = '#3A2320';
 
-// The two windows for a page `w` × `h`: where the glass is (x, y, gw, gh),
-// how thick the frame is (F), its panes (cols × rows), and what's outside.
-// On a computer the first sits to the right of the opening words.
-function windowsOf(w, h) {
-  const wide = w >= 900;
-  const F = wide ? 26 : 20;
-  const top = wide ? { gw: 340, gh: 400, y: 150 } : { gw: Math.min(300, w * 0.7), gh: 236, y: 70 };
-  top.x = wide ? w * 0.78 - top.gw / 2 : (w - top.gw) / 2;
-  const gw = wide ? 560 : Math.min(330, w * 0.74);
-  const gh = wide ? 330 : 270;
-  const bottom = { gw, gh, x: (w - gw) / 2, y: h - 250 - gh };
-  return [
-    { ...top, F, cols: 2, rows: 3, outside: 'rain' },
-    { ...bottom, F, cols: 3, rows: 2, outside: 'clear' },
-  ];
-}
+// ── Leaves ──────────────────────────────────────────────────────────────────
 
-const MULLION = 6;
-// the panes of glass between the window's bars
-function panesOf(win) {
-  const { x, y, gw, gh, cols, rows } = win;
-  const pw = (gw - MULLION * (cols - 1)) / cols;
-  const ph = (gh - MULLION * (rows - 1)) / rows;
-  const panes = [];
-  for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) panes.push({ x: x + c * (pw + MULLION), y: y + r * (ph + MULLION), w: pw, h: ph });
-  return panes;
-}
-const panesPath = (ctx, win) => {
+// One leaf, `size` from tip to stalk, centred on (0, 0) pointing up: an
+// almond with a darker midrib.
+function leafShape(ctx, size, color) {
+  const h = size / 2;
+  ctx.fillStyle = color;
   ctx.beginPath();
-  for (const p of panesOf(win)) ctx.rect(p.x, p.y, p.w, p.h);
-};
-
-// The world outside slides with the parallax layer it's on; paint it where
-// it'll be when its window is in the middle of the screen.
-function shiftFor(win, h, screen, depth) {
-  const scrolled = Math.min(Math.max(0, win.y + win.gh / 2 - screen / 2), Math.max(0, h - screen));
-  return scrolled * 0.2 * (1 - depth);
-}
-
-// ── Outside ─────────────────────────────────────────────────────────────────
-
-// Blue rain over the rooftops, seen through window `win`, `dy` up the page.
-function rainyEvening(ctx, w, win, dy) {
-  const [top, bottom] = [win.y - dy - 140, win.y + win.gh - dy + 160];
-  paintedSky(ctx, w, top, bottom, {
-    stops: [
-      [0, '#26324B'],
-      [0.45, '#3C4C6B'],
-      [0.7, '#56678A'],
-      [1, '#4A5A7C'],
-    ],
-    strokes: ['40, 52, 78', '64, 80, 112', '92, 108, 140', '70, 86, 118'],
-    count: Math.round(((bottom - top) * w) / 260),
-    seed: 71,
-  });
-  // the far rooftops in the mist, then the near ones, windows lit
-  const base = win.y + win.gh - dy;
-  town(ctx, w, base - win.gh * 0.22, bottom, { seed: 7, color: '#4A5A78', lit: 0.04 });
-  const haze = ctx.createLinearGradient(0, base - win.gh * 0.6, 0, base);
-  haze.addColorStop(0, 'rgba(120, 138, 170, 0)');
-  haze.addColorStop(1, 'rgba(120, 138, 170, 0.45)');
-  ctx.fillStyle = haze;
-  ctx.fillRect(0, base - win.gh * 0.6, w, win.gh * 0.6);
-  town(ctx, w, base + 40, bottom, { seed: 3, color: '#222B40', lit: 0.12 });
-}
-
-// The rain over: a clearing sky, the low sun, wet roofs in gold, a faint rainbow.
-function goldenMorning(ctx, w, win, dy) {
-  const [top, bottom] = [win.y - dy - 160, win.y + win.gh - dy + 160];
-  paintedSky(ctx, w, top, bottom, {
-    stops: [
-      [0, '#9DB4CC'],
-      [0.35, '#D7D6CC'],
-      [0.62, '#F4D7A6'],
-      [1, '#F2BE7E'],
-    ],
-    strokes: ['150, 172, 196', '220, 214, 200', '248, 214, 160', '242, 186, 120'],
-    count: Math.round(((bottom - top) * w) / 260),
-    seed: 73,
-  });
-  const [sx, sy] = [win.x + win.gw * 0.72, win.y - dy + win.gh * 0.3];
-  const halo = ctx.createRadialGradient(sx, sy, 0, sx, sy, 240);
-  halo.addColorStop(0, 'rgba(255, 248, 226, 0.95)');
-  halo.addColorStop(0.18, 'rgba(255, 232, 186, 0.55)');
-  halo.addColorStop(1, 'rgba(255, 220, 160, 0)');
-  ctx.fillStyle = halo;
-  ctx.fillRect(sx - 240, sy - 240, 480, 480);
-  ctx.fillStyle = 'rgba(255, 252, 238, 0.95)';
-  ctx.beginPath();
-  ctx.arc(sx, sy, 22, 0, Math.PI * 2);
+  ctx.moveTo(0, -h);
+  ctx.bezierCurveTo(h * 0.66, -h * 0.43, h * 0.66, h * 0.43, 0, h);
+  ctx.bezierCurveTo(-h * 0.66, h * 0.43, -h * 0.66, -h * 0.43, 0, -h);
   ctx.fill();
-  // a faint rainbow, high on the left
-  const [cx, cy, R] = [win.x + win.gw * 0.15, win.y - dy + win.gh * 1.1, win.gw * 0.75];
-  ['230, 110, 100', '240, 170, 90', '236, 212, 110', '130, 190, 130', '110, 160, 220', '160, 130, 210'].forEach((rgb, i) => {
-    ctx.strokeStyle = `rgba(${rgb}, 0.16)`;
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R - i * 5, Math.PI * 1.05, Math.PI * 1.75);
-    ctx.stroke();
+  ctx.strokeStyle = 'rgba(60, 24, 12, 0.35)';
+  ctx.lineWidth = Math.max(0.6, size * 0.05);
+  ctx.beginPath();
+  ctx.moveTo(0, -h * 0.8);
+  ctx.lineTo(0, h * 1.1);
+  ctx.stroke();
+}
+
+// A leaf as a sprite (cached), soft-focus when `blur` > 0 (the near ones).
+const leafSprite = (color, size, blur = 0) =>
+  sprite(`autumn-leaf-${color}-${size}-${blur}`, size + 8 + blur * 4, size + 8 + blur * 4, (ctx) => {
+    if (blur) ctx.filter = `blur(${blur}px)`;
+    leafShape(ctx, size, color);
   });
-  const base = win.y + win.gh - dy;
-  town(ctx, w, base + 20, bottom, { seed: 9, color: '#CDAA8E', lit: 0 });
-  town(ctx, w, base + 80, bottom, { seed: 12, color: '#9C7660', lit: 0 });
-  // the wet roofs catching the light
-  const shine = ctx.createLinearGradient(0, base - win.gh * 0.4, 0, base + 40);
-  shine.addColorStop(0, 'rgba(255, 214, 150, 0)');
-  shine.addColorStop(1, 'rgba(255, 214, 150, 0.35)');
-  ctx.fillStyle = shine;
-  ctx.fillRect(0, base - win.gh * 0.4, w, win.gh * 0.4 + 40);
-}
 
-// Out-of-focus lights: warm windows and lamps in the rain, glints in the sun.
-function outsideLights(ctx, win, dy) {
-  const r = seeded(win.outside === 'rain' ? 79 : 83);
-  const rain = win.outside === 'rain';
-  for (let i = 0; i < (rain ? 16 : 8); i++) {
-    const x = win.x - 30 + r() * (win.gw + 60);
-    const y = win.y - dy + win.gh * (rain ? 0.35 + r() * 0.75 : 0.55 + r() * 0.5);
-    const size = rain ? 10 + r() * 22 : 8 + r() * 14;
-    stamp(ctx, glow(size, rain ? (r() < 0.75 ? '255, 196, 120' : '255, 232, 200') : '255, 240, 210'), x, y, { alpha: rain ? 0.35 + r() * 0.45 : 0.4 + r() * 0.3 });
-  }
-}
-
-// ── The room ────────────────────────────────────────────────────────────────
-
-// Wood: a flat piece with a little grain, lit from above.
-function wood(ctx, x, y, w, h, seed, { across = w > h } = {}) {
-  ctx.fillStyle = WOOD.base;
-  ctx.fillRect(x, y, w, h);
-  const r = seeded(seed);
-  ctx.lineWidth = 0.8;
-  for (let i = 0; i < (across ? h : w) / 2.2; i++) {
-    ctx.strokeStyle = r() < 0.5 ? `rgba(30, 16, 8, ${0.12 + r() * 0.18})` : `rgba(150, 104, 70, ${0.08 + r() * 0.14})`;
-    ctx.beginPath();
-    if (across) {
-      const gy = y + r() * h;
-      ctx.moveTo(x, gy);
-      ctx.bezierCurveTo(x + w * 0.3, gy + (r() - 0.5) * 3, x + w * 0.7, gy + (r() - 0.5) * 3, x + w, gy + (r() - 0.5) * 2);
-    } else {
-      const gx = x + r() * w;
-      ctx.moveTo(gx, y);
-      ctx.bezierCurveTo(gx + (r() - 0.5) * 3, y + h * 0.3, gx + (r() - 0.5) * 3, y + h * 0.7, gx + (r() - 0.5) * 2, y + h);
-    }
-    ctx.stroke();
-  }
-  ctx.fillStyle = 'rgba(255, 220, 180, 0.12)'; // lit top edge
-  ctx.fillRect(x, y, w, 1.5);
-  ctx.fillStyle = 'rgba(20, 10, 4, 0.3)'; // shaded bottom edge
-  ctx.fillRect(x, y + h - 1.5, w, 1.5);
-}
-
-// A row of small carved beads, like the borders of Newari window frames.
-function beadRow(ctx, x0, y0, x1, y1, size) {
-  const length = Math.hypot(x1 - x0, y1 - y0);
-  const n = Math.floor(length / (size * 2.3));
-  for (let i = 0; i <= n; i++) {
-    const [x, y] = [x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n];
-    ctx.fillStyle = WOOD.dark;
-    ctx.beginPath();
-    ctx.arc(x + 0.6, y + 0.8, size, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = WOOD.light;
-    ctx.beginPath();
-    ctx.arc(x, y, size * 0.8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255, 220, 180, 0.35)';
-    ctx.beginPath();
-    ctx.arc(x - size * 0.3, y - size * 0.3, size * 0.3, 0, Math.PI * 2);
-    ctx.fill();
-  }
-}
-
-// The carved window's wood: frame, lintel with its carved ends, bars, sill.
-function carvedWindow(ctx, win, seed) {
-  const { x, y, gw, gh, F, cols, rows } = win;
-  const [ox, oy, ow, oh] = [x - F, y - F, gw + F * 2, gh + F * 2];
-  const L = F * 1.1; // the lintel's height
-  const E = F * 1.2; // how far the lintel and sill reach past the frame
-  // its shadow on the wall
+// Paint a leaf straight onto a canvas (for still layers).
+function leaf(ctx, x, y, size, angle, color, alpha = 1) {
   ctx.save();
-  ctx.shadowColor = 'rgba(70, 44, 24, 0.35)';
-  ctx.shadowBlur = 34;
-  ctx.shadowOffsetY = 16;
-  ctx.fillStyle = WOOD.base;
-  ctx.fillRect(ox, oy - L, ow, oh + L + 18);
-  ctx.restore();
-  // the frame: four pieces, a carved bead border down the middle of each
-  wood(ctx, ox, oy, ow, F, seed);
-  wood(ctx, ox, y + gh, ow, F, seed + 1);
-  wood(ctx, ox, oy, F, oh, seed + 2);
-  wood(ctx, x + gw, oy, F, oh, seed + 3);
-  const b = F * 0.5;
-  const bead = Math.max(2, F * 0.13);
-  beadRow(ctx, ox + b, oy + b, ox + ow - b, oy + b, bead);
-  beadRow(ctx, ox + b, oy + oh - b, ox + ow - b, oy + oh - b, bead);
-  beadRow(ctx, ox + b, oy + b, ox + b, oy + oh - b, bead);
-  beadRow(ctx, ox + ow - b, oy + b, ox + ow - b, oy + oh - b, bead);
-  // the inner moulding round the glass
-  ctx.strokeStyle = WOOD.dark;
-  ctx.lineWidth = 2.5;
-  ctx.strokeRect(x - 1, y - 1, gw + 2, gh + 2);
-  // the lintel: a beam over the top, its ends carved into curls, teeth under it
-  wood(ctx, ox - E, oy - L, ow + E * 2, L, seed + 4);
-  for (const [ex, dir] of [[ox - E, -1], [ox + ow + E, 1]]) {
-    ctx.fillStyle = WOOD.base;
-    ctx.beginPath();
-    ctx.arc(ex, oy - L / 2, L / 2, Math.PI / 2, (Math.PI * 3) / 2, dir > 0);
-    ctx.fill();
-    ctx.strokeStyle = WOOD.dark;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(ex, oy - L / 2, L / 4, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-  const tooth = Math.max(4, F * 0.28);
-  for (let tx = ox + 4; tx < ox + ow - 4; tx += tooth * 1.8) {
-    ctx.fillStyle = WOOD.dark;
-    ctx.fillRect(tx, oy - 3, tooth, 4);
-  }
-  beadRow(ctx, ox - E + L * 0.5, oy - L * 0.5, ox + ow + E - L * 0.5, oy - L * 0.5, bead * 0.9);
-  // the bars between the panes
-  const pw = (gw - MULLION * (cols - 1)) / cols;
-  const ph = (gh - MULLION * (rows - 1)) / rows;
-  for (let c = 1; c < cols; c++) wood(ctx, x + c * pw + (c - 1) * MULLION, y, MULLION, gh, seed + 5 + c);
-  for (let r = 1; r < rows; r++) wood(ctx, x, y + r * ph + (r - 1) * MULLION, gw, MULLION, seed + 9 + r);
-  // the sill: deeper, its top face catching the light, a shadow under it
-  const sy = y + gh + F;
-  const shade = ctx.createLinearGradient(0, sy + 16, 0, sy + 60);
-  shade.addColorStop(0, 'rgba(70, 44, 24, 0.28)');
-  shade.addColorStop(1, 'rgba(70, 44, 24, 0)');
-  ctx.save();
-  ctx.filter = 'blur(10px)'; // soft at the ends too, not a box
-  ctx.fillStyle = shade;
-  ctx.fillRect(ox - E + 16, sy + 16, ow + E * 2 - 32, 44);
-  ctx.restore();
-  wood(ctx, ox - E * 0.7, sy - 6, ow + E * 1.4, 22, seed + 13);
-  ctx.fillStyle = WOOD.light;
-  ctx.fillRect(ox - E * 0.7, sy - 6, ow + E * 1.4, 6);
-  ctx.fillStyle = 'rgba(255, 226, 190, 0.25)';
-  ctx.fillRect(ox - E * 0.7, sy - 6, ow + E * 1.4, 1.5);
-}
-
-// The glass, once the panes are cut out: a faint cool tint and a sheen.
-function glass(ctx, win) {
-  ctx.save();
-  panesPath(ctx, win);
-  ctx.clip();
-  ctx.fillStyle = win.outside === 'rain' ? 'rgba(190, 206, 230, 0.08)' : 'rgba(255, 240, 220, 0.06)';
-  ctx.fillRect(win.x, win.y, win.gw, win.gh);
-  const sheen = ctx.createLinearGradient(win.x, win.y, win.x + win.gw, win.y + win.gh);
-  sheen.addColorStop(0.18, 'rgba(255, 255, 255, 0)');
-  sheen.addColorStop(0.26, 'rgba(255, 255, 255, 0.13)');
-  sheen.addColorStop(0.32, 'rgba(255, 255, 255, 0)');
-  sheen.addColorStop(0.55, 'rgba(255, 255, 255, 0)');
-  sheen.addColorStop(0.58, 'rgba(255, 255, 255, 0.08)');
-  sheen.addColorStop(0.61, 'rgba(255, 255, 255, 0)');
-  ctx.fillStyle = sheen;
-  ctx.fillRect(win.x, win.y, win.gw, win.gh);
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.globalAlpha = alpha;
+  leafShape(ctx, size, color);
   ctx.restore();
 }
 
-// Where things stand on a window's sill: the sill's top, and spots along it.
-const sillOf = (win) => win.y + win.gh + win.F - 6;
-const diyoAt = (win) => ({ x: win.x + win.gw * 0.2, y: sillOf(win) });
-const jasmineAt = (win) => ({ x: win.x + win.gw * 0.82, y: sillOf(win) });
-const cupAt = (win) => ({ x: win.x + win.gw * 0.22, y: sillOf(win) });
-const boatAt = (win) => ({ x: win.x + win.gw * 0.62, y: sillOf(win) });
-const lampAt = (win) => ({ x: win.x + win.gw * 0.9, y: sillOf(win) }); // the second diyo
+// ── The sky ─────────────────────────────────────────────────────────────────
 
-// A brass diyo: a shallow bowl on a little foot (its flame is drawn live).
-function brassDiyo(ctx, x, y) {
-  const g = ctx.createLinearGradient(x - 16, 0, x + 16, 0);
-  g.addColorStop(0, '#8A6424');
-  g.addColorStop(0.4, '#E3BE6E');
-  g.addColorStop(1, '#7A5418');
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.ellipse(x, y - 1, 8, 3, 0, 0, Math.PI * 2); // foot
-  ctx.fill();
-  ctx.fillRect(x - 3, y - 7, 6, 6);
-  ctx.beginPath(); // bowl
-  ctx.moveTo(x - 17, y - 12);
-  ctx.quadraticCurveTo(x, y + 2, x + 17, y - 12);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#5E3E12';
-  ctx.beginPath();
-  ctx.ellipse(x, y - 12, 17, 3, 0, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-// One jasmine flower: five white petals, turned `spin`.
-function flower(ctx, x, y, size, spin = 0, alpha = 1) {
-  ctx.fillStyle = `rgba(255, 253, 246, ${alpha})`;
-  for (let k = 0; k < 5; k++) {
-    const a = spin + (k / 5) * Math.PI * 2;
-    ctx.beginPath();
-    ctx.ellipse(x + Math.cos(a) * size * 0.55, y + Math.sin(a) * size * 0.55, size * 0.55, size * 0.3, a, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.fillStyle = `rgba(226, 196, 120, ${alpha})`;
-  ctx.beginPath();
-  ctx.arc(x, y, size * 0.18, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-// A small brass pot with a spray of jasmine in it.
-function jasminePot(ctx, x, y, seed) {
-  const r = seeded(seed);
-  ctx.lineCap = 'round';
-  const flowers = [];
-  for (let i = 0; i < 9; i++) {
-    const a = -Math.PI / 2 + (r() - 0.5) * 1.6;
-    const len = 30 + r() * 34;
-    const [ex, ey] = [x + Math.cos(a) * len, y - 22 + Math.sin(a) * len];
-    ctx.strokeStyle = '#4C6143';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(x, y - 20);
-    ctx.quadraticCurveTo(x + (ex - x) * 0.3, ey + 10, ex, ey);
-    ctx.stroke();
-    ctx.fillStyle = r() < 0.5 ? '#3F5A3B' : '#5C7A4E'; // a leaf
-    ctx.beginPath();
-    ctx.ellipse((x + ex) / 2 + 4, (y - 20 + ey) / 2, 6, 2.6, a + 0.8, 0, Math.PI * 2);
-    ctx.fill();
-    flowers.push([ex, ey]);
-  }
-  for (const [fx, fy] of flowers) flower(ctx, fx, fy, 4.2, r() * 6);
-  const g = ctx.createLinearGradient(x - 14, 0, x + 14, 0);
-  g.addColorStop(0, '#80601E');
-  g.addColorStop(0.4, '#DDB866');
-  g.addColorStop(1, '#6E4E14');
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.moveTo(x - 6, y - 22);
-  ctx.lineTo(x + 6, y - 22);
-  ctx.bezierCurveTo(x + 18, y - 16, x + 16, y, x + 8, y);
-  ctx.lineTo(x - 8, y);
-  ctx.bezierCurveTo(x - 16, y, x - 18, y - 16, x - 6, y - 22);
-  ctx.fill();
-  ctx.fillStyle = '#5E3E12';
-  ctx.fillRect(x - 7, y - 24, 14, 3);
-}
-
-// A clay cup (kulhad) of chiya.
-function kulhad(ctx, x, y) {
-  const g = ctx.createLinearGradient(x - 14, 0, x + 14, 0);
-  g.addColorStop(0, '#8E4A2C');
-  g.addColorStop(0.45, '#C7774C');
-  g.addColorStop(1, '#7A3E24');
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.moveTo(x - 14, y - 30);
-  ctx.lineTo(x + 14, y - 30);
-  ctx.lineTo(x + 10, y);
-  ctx.lineTo(x - 10, y);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#B36A43';
-  ctx.beginPath();
-  ctx.ellipse(x, y - 30, 14, 3.4, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#A0704A'; // the chiya
-  ctx.beginPath();
-  ctx.ellipse(x, y - 29.5, 11, 2.4, 0, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-// The wall, top to bottom: warm lime-wash, the diyos' light, a few marks of
-// age, and the red clay at its foot.
-function wall(ctx, w, h, windows) {
-  paintedSky(ctx, w, 0, h, {
+// The sky from `y0` to `y1` for a page `h` tall: dusky mauve at the top,
+// rose, then peach, gold low down where the sun is setting. Pinned to the top
+// and bottom scenes, so the middle simply stretches.
+function duskSky(ctx, w, y0, y1, h) {
+  const at = (y) => Math.min(1, Math.max(0, (y - y0) / (y1 - y0)));
+  paintedSky(ctx, w, y0, y1, {
     stops: [
-      [0, '#E9DFCD'],
-      [0.5, '#F1E8D8'],
-      [1, '#EADCC5'],
-    ],
-    strokes: ['214, 198, 172', '236, 226, 208', '248, 242, 230', '226, 210, 186'],
-    count: Math.min(16000, Math.round((h * w) / 330)),
-    seed: 61,
+      [at(0), '#8F7186'],
+      [at(TOP * 0.5), '#B78C95'],
+      [at(TOP), '#CC9D99'],
+      [at((TOP + h - BOTTOM) / 2), '#DCAA97'],
+      [at(h - BOTTOM), '#E6B496'],
+      [at(h - 440), '#F0BF88'],
+      [at(h - 300), '#F6C97C'],
+      [at(h), '#F6C97C'],
+    ].sort((a, b) => a[0] - b[0]),
+    strokes: ['122, 92, 112', '170, 126, 138', '206, 154, 148', '226, 172, 148', '240, 190, 140', '246, 204, 130'],
+    count: Math.round((y1 - y0) * 1.4 * (w / 430)),
+    seed: 113,
   });
-  for (const win of windows) {
-    for (const d of [diyoAt(win), ...(win.outside === 'clear' ? [lampAt(win)] : [])]) {
-      const warm = ctx.createRadialGradient(d.x, d.y - 20, 0, d.x, d.y - 20, 340);
-      warm.addColorStop(0, 'rgba(255, 206, 140, 0.4)');
-      warm.addColorStop(1, 'rgba(255, 206, 140, 0)');
-      ctx.fillStyle = warm;
-      ctx.fillRect(d.x - 340, d.y - 360, 680, 680);
+  // the setting sun's warmth reaching up into the first screen
+  if (y0 < TOP * 1.2) {
+    const warm = ctx.createRadialGradient(w, TOP * 1.05, 0, w, TOP * 1.05, Math.max(w, TOP) * 0.9);
+    warm.addColorStop(0, 'rgba(246, 197, 138, 0.7)');
+    warm.addColorStop(0.5, 'rgba(234, 169, 133, 0.22)');
+    warm.addColorStop(1, 'rgba(234, 169, 133, 0)');
+    ctx.fillStyle = warm;
+    ctx.fillRect(0, Math.max(y0, 0), w, TOP * 1.2);
+  }
+  // long thin clouds, rose above and lit gold from underneath
+  const r = seeded(117);
+  ctx.save();
+  ctx.filter = 'blur(9px)';
+  for (let y = 200 + r() * 60, i = 0; y < h - 260; y += 300 + r() * 240, i++) {
+    const cx = (i % 2 ? 0.72 : 0.28) * w + (r() - 0.5) * w * 0.2;
+    const rx = Math.min(w * 0.5, 170 + r() * 60) * Math.max(1, w / 700);
+    if (y < y0 - 60 || y > y1 + 60) continue;
+    const k = Math.min(1, y / h + 0.2); // lower down, warmer and brighter
+    ctx.fillStyle = `rgba(${Math.round(167 + 40 * k)}, ${Math.round(127 + 30 * k)}, ${Math.round(140 - 10 * k)}, 0.6)`;
+    ctx.beginPath();
+    ctx.ellipse(cx, y, rx, 15, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(248, 206, 156, 0.6)';
+    ctx.beginPath();
+    ctx.ellipse(cx + rx * 0.06, y + 12, rx * 0.82, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+  // two birds far off, heading home
+  if (y0 < 400) {
+    ctx.strokeStyle = 'rgba(91, 58, 62, 0.55)';
+    ctx.lineWidth = 1.3;
+    ctx.lineCap = 'round';
+    for (const [x, y, s] of [[w * 0.76, 290, 1], [w * 0.83, 304, 0.8]]) {
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(x + 2.5 * s, y - 4 * s, x + 5 * s, y);
+      ctx.quadraticCurveTo(x + 7.5 * s, y - 4 * s, x + 10 * s, y);
+      ctx.stroke();
     }
   }
-  // damp patches and hairline cracks, faint
-  const r = seeded(67);
-  const middle = Math.max(1, h - TOP - BOTTOM);
-  for (let i = 0; i < Math.round(h / 700); i++) {
-    const [x, y, s] = [r() * w, TOP + r() * middle, 60 + r() * 120];
-    const damp = ctx.createRadialGradient(x, y, 0, x, y, s);
-    damp.addColorStop(0, 'rgba(170, 150, 120, 0.07)');
-    damp.addColorStop(1, 'rgba(170, 150, 120, 0)');
-    ctx.fillStyle = damp;
-    ctx.fillRect(x - s, y - s, s * 2, s * 2);
-  }
-  ctx.strokeStyle = 'rgba(120, 100, 80, 0.16)';
-  ctx.lineWidth = 0.8;
-  for (let i = 0; i < Math.round(h / 1200) + 1; i++) {
-    let [x, y] = [r() < 0.5 ? r() * 40 : w - r() * 40, TOP + r() * middle];
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    for (let k = 0; k < 6; k++) ctx.lineTo((x += (r() - 0.5) * 22), (y += 6 + r() * 14));
-    ctx.stroke();
-  }
-  // the red clay at the foot of the wall
-  const foot = h - 64;
-  ctx.fillStyle = '#A3553C';
-  ctx.fillRect(0, foot, w, 64);
-  const edge = ctx.createLinearGradient(0, foot - 6, 0, foot + 10);
-  edge.addColorStop(0, 'rgba(163, 85, 60, 0)');
-  edge.addColorStop(0.4, 'rgba(163, 85, 60, 0.5)');
-  edge.addColorStop(1, 'rgba(110, 50, 32, 0.6)');
-  ctx.fillStyle = edge;
-  ctx.fillRect(0, foot - 6, w, 16);
 }
 
-// A folded paper boat, `k` times its size, its bottom at (0, 0).
-function paperBoat(ctx, k) {
+// ── The tree ────────────────────────────────────────────────────────────────
+
+// How big the tree is drawn on a page `w` wide (it was designed at 390).
+const treeScale = (w) => Math.min(1.4, Math.max(1, w / 430));
+// The clumps of leaves in its crown: [x, y, radius] at its design size.
+const CROWN = [[40, 120, 46], [92, 74, 44], [150, 52, 42], [208, 46, 40], [262, 58, 38], [320, 66, 32], [56, 206, 40], [24, 280, 34], [120, 120, 36], [176, 18, 30], [100, 230, 26], [70, 320, 22]];
+const crownOf = (w) => CROWN.map(([x, y, rad]) => [x * treeScale(w), y * treeScale(w), rad * treeScale(w)]);
+const inCrown = (w, x, y) => crownOf(w).some(([cx, cy, rad]) => Math.hypot(x - cx, (y - cy) / 0.75) < rad + 10);
+
+// The tree on the left: its trunk up the edge of the first screen, a branch
+// reaching across the top, and its crown of autumn leaves.
+function tree(ctx, w) {
+  const k = treeScale(w);
   ctx.save();
   ctx.scale(k, k);
-  const shape = (points, fill) => {
-    ctx.fillStyle = fill;
-    ctx.beginPath();
-    points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-    ctx.closePath();
-    ctx.fill();
-  };
-  shape([[-34, -14], [34, -14], [22, 0], [-22, 0]], '#FBF7EE'); // the hull
-  shape([[-34, -14], [-22, 0], [-12, -14]], '#DCD3C0');
-  shape([[-16, -14], [0, -42], [0, -14]], '#FFFDF7'); // the sail, folded in two
-  shape([[0, -42], [16, -14], [0, -14]], '#E6DECB');
-  ctx.strokeStyle = 'rgba(110, 96, 76, 0.4)';
-  ctx.lineWidth = 0.8;
+  ctx.fillStyle = BARK;
   ctx.beginPath();
-  ctx.moveTo(0, -42);
-  ctx.lineTo(0, -14);
-  ctx.moveTo(-34, -14);
-  ctx.lineTo(34, -14);
+  // (it grows from off the page's left edge, so it never just stops)
+  ctx.moveTo(-60, 700);
+  ctx.bezierCurveTo(-10, 640, 26, 560, 34, 430);
+  ctx.bezierCurveTo(30, 330, 44, 240, 78, 160);
+  ctx.lineTo(60, 150);
+  ctx.bezierCurveTo(26, 230, 12, 320, 10, 430);
+  ctx.bezierCurveTo(4, 520, -20, 580, -60, 620);
+  ctx.closePath();
+  ctx.fill();
+  // a little light down the bark's right side
+  ctx.strokeStyle = 'rgba(160, 96, 70, 0.35)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-4, 640);
+  ctx.bezierCurveTo(20, 580, 34, 520, 36, 430);
   ctx.stroke();
+  ctx.strokeStyle = BARK;
+  ctx.lineCap = 'round';
+  for (const [width, ...p] of [
+    [7, 66, 160, 140, 112, 222, 86, 338, 66],
+    [3.5, 200, 92, 240, 70, 270, 64, 300, 40],
+    [5, 78, 150, 100, 96, 140, 62, 196, 36],
+    [4, 40, 250, 80, 238, 110, 218, 150, 206],
+    [3, 30, 330, 56, 322, 78, 310, 100, 296],
+    [3, 140, 60, 150, 40, 150, 20, 160, 0],
+  ]) {
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(p[0], p[1]);
+    ctx.bezierCurveTo(p[2], p[3], p[4], p[5], p[6], p[7]);
+    ctx.stroke();
+  }
   ctx.restore();
+  // the crown: clumps of leaves
+  const r = seeded(7);
+  const SHADE = ['#7A3B24', '#8E3F27', '#6B3222', '#9C3A2C'];
+  for (const [cx, cy, rad] of crownOf(w)) {
+    for (let i = 0; i < 22; i++) {
+      const a = r() * Math.PI * 2;
+      const d = Math.sqrt(r()) * rad * 0.9;
+      leaf(ctx, cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.75 + 4, (14 + r() * 8) * k, r() * Math.PI * 2, SHADE[Math.floor(r() * SHADE.length)], 0.9);
+    }
+  }
+  for (const [cx, cy, rad] of crownOf(w)) {
+    for (let i = 0; i < 40; i++) {
+      const a = r() * Math.PI * 2;
+      const d = Math.sqrt(r()) * rad;
+      const color = LEAVES[Math.floor(r() * LEAVES.length)];
+      leaf(ctx, cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.75, (13 + r() * 8) * k, r() * Math.PI * 2, color, 0.85 + r() * 0.15);
+    }
+  }
 }
 
-// A small heart, `size` across, at (0, 0).
-function heart(ctx, size) {
-  const k = size / 18;
+// Faint leaves far off, already falling, down the whole page (a far layer).
+function farLeaves(ctx, area, w) {
+  const r = seeded(131);
+  for (let i = 0; i < ((area.y1 - area.y0) * w) / 16000; i++) {
+    const [x, y] = [r() * w, area.y0 + r() * (area.y1 - area.y0)];
+    leaf(ctx, x, y, 10 + r() * 5, r() * 6.3, LEAVES[Math.floor(r() * LEAVES.length)], 0.22 + r() * 0.18);
+  }
+}
+
+// ── The ending ──────────────────────────────────────────────────────────────
+
+// Where things are in the last scene of a page `w` × `h`.
+function endOf(w, h) {
+  const wide = w >= 900;
+  const k = wide ? 1.3 : 1;
+  return {
+    sun: { x: w * (wide ? 0.68 : 0.7), y: h - 300, r: 26 * k },
+    house: { x: w * (wide ? 0.6 : 0.64), y: h - 252, k }, // its ground line
+    hill: h - 236, // the middle hill's line, about
+    near: h - 180, // where the near hill starts
+    piles: [
+      [w * 0.1, h - 30, 60 * k],
+      [w * 0.9, h - 36, 54 * k],
+      [w * 0.3, h - 150, 34 * k],
+      [w * 0.84, h - 140, 30 * k],
+    ],
+  };
+}
+const windowOf = (e) => ({ x: e.house.x - 17 * e.house.k, y: e.house.y - 26 * e.house.k, w: 12 * e.house.k, h: 14 * e.house.k });
+
+// A ridge of hill from left to right around `y`, `rise` px of roll, filled down to `bottom`.
+function ridge(ctx, w, y, bottom, rise, seed, fill) {
+  rise *= Math.sqrt(Math.max(1, w / 430)); // rolling more across a wide screen
+  const r = seeded(seed);
+  const phase = r() * 6;
+  ctx.fillStyle = fill;
   ctx.beginPath();
-  ctx.moveTo(0, 4 * k);
-  ctx.bezierCurveTo(-9 * k, -3 * k, -5 * k, -11 * k, 0, -6 * k);
-  ctx.bezierCurveTo(5 * k, -11 * k, 9 * k, -3 * k, 0, 4 * k);
+  ctx.moveTo(-10, bottom);
+  for (let x = -10; x <= w + 10; x += 8) ctx.lineTo(x, y - Math.sin(x / (w * 0.45) + phase) * rise - Math.sin(x / (w * 0.17) + phase * 2) * rise * 0.3);
+  ctx.lineTo(w + 10, bottom);
+  ctx.closePath();
   ctx.fill();
 }
 
-// A diyo's flame at (x, y), flickering with `t`; `flare` 0 … 1 makes it taller.
-function flame(ctx, x, y, t, flare) {
-  const tall = 13 + Math.sin(t * 9) * 1.2 + Math.sin(t * 23) * 0.8 + flare * 12;
-  const lean = Math.sin(t * 3.1) * 1.6;
-  stamp(ctx, glow(46 + flare * 30, '255, 196, 110'), x, y - tall * 0.4, { alpha: 0.75 });
-  const g = ctx.createLinearGradient(0, y - tall, 0, y);
-  g.addColorStop(0, 'rgba(255, 236, 170, 0.9)');
-  g.addColorStop(0.6, 'rgba(255, 190, 80, 0.95)');
-  g.addColorStop(1, 'rgba(230, 110, 40, 0.9)');
-  ctx.fillStyle = g;
+// The last screen: the sun going down, hills, the house with its lit window,
+// the path up to it, its tree, piles of leaves. Pinned to `h`.
+function homecoming(ctx, w, h) {
+  const e = endOf(w, h);
+  // the sun, low, with a wide soft halo
+  const { x: sx, y: sy, r: sr } = e.sun;
+  const halo = ctx.createRadialGradient(sx, sy, 0, sx, sy, 300);
+  halo.addColorStop(0, 'rgba(255, 243, 210, 1)');
+  halo.addColorStop(0.1, 'rgba(255, 227, 166, 0.9)');
+  halo.addColorStop(0.35, 'rgba(249, 197, 124, 0.45)');
+  halo.addColorStop(1, 'rgba(249, 197, 124, 0)');
+  ctx.fillStyle = halo;
+  ctx.fillRect(sx - 300, sy - 300, 600, 600);
+  ctx.fillStyle = '#FFF4D8';
   ctx.beginPath();
-  ctx.moveTo(x + lean, y - tall);
-  ctx.bezierCurveTo(x + 5, y - tall * 0.45, x + 5, y, x, y);
-  ctx.bezierCurveTo(x - 5, y, x - 5, y - tall * 0.45, x + lean, y - tall);
+  ctx.arc(sx, sy, sr, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = 'rgba(255, 252, 235, 0.9)';
+  // three hills: hazy far, rust middle (the house's), dark near
+  ctx.save();
+  ctx.filter = 'blur(1.5px)';
+  ridge(ctx, w, h - 284, h, 18, 3, 'rgba(215, 154, 134, 0.9)');
+  ctx.restore();
+  ridge(ctx, w, e.hill, h, 13, 5, '#B06E5E');
+  // the house: walls under a sloping roof, a chimney, a door, one window lit
+  const { x: hx, y: hy, k } = e.house;
+  ctx.save();
+  ctx.translate(hx, hy);
+  ctx.scale(k, k);
+  ctx.fillStyle = '#7E4A3E';
+  ctx.fillRect(-29, -36, 58, 40);
+  ctx.fillStyle = '#4C2A26';
   ctx.beginPath();
-  ctx.ellipse(x, y - 3.5, 1.6, 3.4, 0, 0, Math.PI * 2);
+  ctx.moveTo(-37, -34);
+  ctx.lineTo(0, -60);
+  ctx.lineTo(37, -34);
+  ctx.closePath();
   ctx.fill();
-}
-
-// A raindrop on glass: a dark rim, a lighter body, a white glint.
-function drop(ctx, x, y, size, alpha) {
-  ctx.fillStyle = `rgba(30, 40, 60, ${0.35 * alpha})`;
+  ctx.fillRect(-7, -56, 6, 10);
+  ctx.fillStyle = '#5A3029';
+  ctx.fillRect(11, -22, 10, 26);
+  ctx.restore();
+  const win = windowOf(e);
+  const [wx, wy] = [win.x + win.w / 2, win.y + win.h / 2];
+  const lit = ctx.createRadialGradient(wx, wy, 0, wx, wy, 30 * k);
+  lit.addColorStop(0, 'rgba(255, 216, 144, 0.9)');
+  lit.addColorStop(1, 'rgba(255, 216, 144, 0)');
+  ctx.fillStyle = lit;
+  ctx.fillRect(wx - 30 * k, wy - 30 * k, 60 * k, 60 * k);
+  ctx.fillStyle = '#FFD27E';
+  ctx.fillRect(win.x, win.y, win.w, win.h);
+  ctx.fillStyle = '#7E4A3E';
+  ctx.fillRect(wx - 0.6, win.y, 1.2, win.h);
+  // its tree, with the last few leaves
+  const [tx, ty] = [hx + 60 * k, hy + 2];
+  ctx.strokeStyle = '#4A2824';
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 4 * k;
   ctx.beginPath();
-  ctx.ellipse(x, y + size * 0.15, size * 0.85, size, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = `rgba(210, 222, 240, ${0.45 * alpha})`;
+  ctx.moveTo(tx, ty);
+  ctx.bezierCurveTo(tx + 2 * k, ty - 26 * k, tx - 2 * k, ty - 48 * k, tx + 4 * k, ty - 70 * k);
+  ctx.stroke();
+  ctx.lineWidth = 2 * k;
+  for (const [a, b, c, d] of [[3, -48, 30, -66], [1, -36, -24, -58], [4, -60, 16, -84]]) {
+    ctx.beginPath();
+    ctx.moveTo(tx + a * k, ty + b * k);
+    ctx.quadraticCurveTo(tx + ((a + c) / 2) * k, ty + ((b + d) / 2 - 6) * k, tx + c * k, ty + d * k);
+    ctx.stroke();
+  }
+  const r = seeded(137);
+  for (let i = 0; i < 22; i++) leaf(ctx, tx + (r() - 0.5) * 56 * k, ty - (56 + r() * 30) * k, (8 + r() * 5) * k, r() * 6.3, LEAVES[Math.floor(r() * LEAVES.length)], 0.9);
+  // the near hill, dark, and the path winding up to the door
+  const near = ctx.createLinearGradient(0, e.near - 20, 0, h);
+  near.addColorStop(0, '#6E3A32');
+  near.addColorStop(1, '#4A2622');
+  ridge(ctx, w, e.near, h, 11, 9, near);
+  ctx.fillStyle = 'rgba(166, 100, 76, 0.75)';
   ctx.beginPath();
-  ctx.ellipse(x, y, size * 0.65, size * 0.8, 0, 0, Math.PI * 2);
+  ctx.moveTo(w * 0.38, h + 4);
+  ctx.bezierCurveTo(w * 0.44, h - 60, hx - 10 * k, h - 110, hx + 14 * k, hy + 4);
+  ctx.lineTo(hx + 20 * k, hy + 4);
+  ctx.bezierCurveTo(hx + 10 * k, h - 100, w * 0.56, h - 60, w * 0.56, h + 4);
+  ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = `rgba(255, 255, 255, ${0.9 * alpha})`;
-  ctx.fillRect(x - size * 0.35, y - size * 0.45, 1, 1);
+  // leaves piled in front
+  for (const [cx, cy, rad] of e.piles) {
+    for (let i = 0; i < rad * 0.9; i++) leaf(ctx, cx + (r() - 0.5) * rad * 2, cy + (r() - 0.5) * rad * 0.5, 12 + r() * 8, r() * 6.3, LEAVES[Math.floor(r() * LEAVES.length)], 0.8 + r() * 0.2);
+  }
 }
 
 // Print the lokta paper into a canvas that's just been painted.
@@ -549,297 +355,206 @@ export default {
   label: 'Sorry',
   nepali: 'माफ गर',
   dark: false,
-  ink: '#2D2823', // headings
-  inkSoft: '#5C5249', // body text and hints
-  // older versions' text colours (it was a dark night, then a grey sky)
-  oldInks: { '#EEF1F7': '#2D2823', '#C8D0DE': '#5C5249', '#26303F': '#2D2823', '#4A5568': '#5C5249' },
-  background: WALL, // under everything, until the wall is painted
+  ink: '#33201D', // headings
+  inkSoft: '#4A2E2A', // body text and hints
+  // older versions' text colours (it was rain at night, a grey sky, then a room)
+  oldInks: { '#EEF1F7': '#33201D', '#C8D0DE': '#4A2E2A', '#26303F': '#33201D', '#4A5568': '#4A2E2A', '#2D2823': '#33201D', '#5C5249': '#4A2E2A' },
+  background: '#CC9D99', // under everything, until the sky is painted
   minHeight: TOP + BOTTOM,
 
-  // far → near; each slides a little as you scroll and with the pointer.
-  // Only seen through the windows' glass (the wall is in front of them).
+  // far → near; each slides a little as you scroll and with the pointer
   layers: [
     {
-      depth: OUTSIDE_DEPTH, // the world outside
-      paint(ctx, area, w, h, screen = 800) {
-        const [rainy, clear] = windowsOf(w, h);
-        rainyEvening(ctx, w, rainy, shiftFor(rainy, h, screen, OUTSIDE_DEPTH));
-        goldenMorning(ctx, w, clear, shiftFor(clear, h, screen, OUTSIDE_DEPTH));
+      depth: 0.05, // the sky, farthest
+      paint(ctx, area, w, h) {
+        duskSky(ctx, w, area.y0, area.y1, h);
         print(ctx);
       },
     },
     {
-      depth: LIGHTS_DEPTH, // lights outside, out of focus
-      paint(ctx, area, w, h, screen = 800) {
-        for (const win of windowsOf(w, h)) outsideLights(ctx, win, shiftFor(win, h, screen, LIGHTS_DEPTH));
+      depth: 0.35, // leaves far off, faint
+      paint(ctx, area, w) {
+        farLeaves(ctx, area, w);
+      },
+    },
+    {
+      depth: 0.9, // the tree, nearest
+      paint(ctx, area, w) {
+        tree(ctx, w);
       },
     },
   ],
 
   createScene(world, { calm }) {
     const W = world.width;
-    const windows = () => windowsOf(W, world.height);
-    let rain = 1; // how hard it's raining, 1 … 0 (it stops when everything is found)
-    let clearing = 0; // the sun out after the rain, 0 … 1
-    const flares = [0, 0]; // each diyo tapped, 1 … 0
-    let bob = 0; // the boat rocking, 1 … 0
-    const hearts = []; // little hearts rising from the boat
-    const falling = []; // jasmine flowers falling { x, y, vx, vy, spin, age }
-    const running = []; // drops running down the rain window { x, y, from, speed, size }
-    const outsideRain = Array.from({ length: 46 }, () => ({ x: rand(0, 1), y: rand(0, 1), len: rand(10, 22), speed: rand(1.4, 2.2), alpha: rand(0.12, 0.3) }));
-
-    // drops resting on the glass (many on the rain window, a few on the other)
-    const beadsOf = (win, seed, count) => {
-      const r = seeded(seed);
-      return Array.from({ length: count }, () => ({ x: win.x + r() * win.gw, y: win.y + r() * win.gh, size: 0.9 + r() * r() * 3 }));
+    const end = () => endOf(W, world.height);
+    let sunOut = 0; // the sun breaking through after everything's found, 0 … 1
+    let lamp = 0; // the second light in the house, 0 … 1 (tap the window)
+    let lampOn = false;
+    const blossoms = []; // the tree coming into blossom { x, y, size, at }
+    const flying = []; // leaves thrown up from a pile, or shaken off the tree
+    const caught = []; // leaves you caught, floating away
+    // leaves falling through the screen; x in page px, y as a share of the screen
+    const count = Math.round(Math.min(30, 11 * Math.max(1, W / 430)));
+    const newLeaf = (top = false) => ({
+      x: rand(-20, W + 20),
+      y: top ? rand(-0.15, -0.02) : rand(0, 1),
+      fall: rand(0.035, 0.07), // screens a second
+      sway: rand(18, 34),
+      phase: rand(0, 6.3),
+      spin: rand(-1.4, 1.4),
+      a: rand(0, 6.3),
+      size: Math.round(rand(14, 22)),
+      color: LEAVES[Math.floor(rand(0, LEAVES.length))],
+      near: Math.random() < 0.12, // a few big, out of focus, close to the eye
+      push: 0,
+    });
+    const falling = Array.from({ length: count }, () => newLeaf());
+    const view = { top: 0, height: 844 };
+    const where = (l, time) => [l.x + Math.sin(time * 0.9 + l.phase) * l.sway + l.push, view.top + l.y * view.height];
+    const toss = (x, y, n, up) => {
+      for (let i = 0; i < n; i++) {
+        flying.push({
+          x: x + rand(-26, 26),
+          y: y + rand(-14, 14),
+          vx: rand(-80, 80),
+          vy: up ? rand(-260, -140) : rand(-60, 10),
+          spin: rand(-5, 5),
+          a: rand(0, 6.3),
+          size: Math.round(rand(10, 16)),
+          color: LEAVES[Math.floor(rand(0, LEAVES.length))],
+          age: 0,
+        });
+      }
     };
-    let beads = null;
-    let beadsFor = 0;
-
-    // the fog on the rain window's glass, which a finger wipes away
-    let fog = null;
-    let fogFull = null;
-    const fogFor = (win) => {
-      if (fog && fog.width === Math.round(win.gw)) return fog;
-      const make = () => {
-        const c = document.createElement('canvas');
-        c.width = Math.round(win.gw);
-        c.height = Math.round(win.gh);
-        return c;
-      };
-      fogFull = make();
-      const f = fogFull.getContext('2d');
-      const g = f.createLinearGradient(0, 0, 0, win.gh);
-      g.addColorStop(0, 'rgba(232, 236, 242, 0)');
-      g.addColorStop(0.35, 'rgba(232, 236, 242, 0.12)');
-      g.addColorStop(1, 'rgba(232, 236, 242, 0.5)');
-      f.fillStyle = g;
-      f.fillRect(0, 0, win.gw, win.gh);
-      fog = make();
-      fog.getContext('2d').drawImage(fogFull, 0, 0);
-      return fog;
+    // a little gust from (x, y): the falling leaves near it are pushed away
+    const gust = (x, y, strength) => {
+      for (const l of falling) {
+        const [lx, ly] = where(l, world.time);
+        const d = Math.hypot(lx - x, ly - y);
+        if (d < 130) l.push += (Math.sign(lx - x) || 1) * (130 - d) * 0.5 * strength;
+      }
     };
-    const wipe = (win, x, y, dx = 0, dy = 0) => {
-      const f = fogFor(win).getContext('2d');
-      f.save();
-      f.globalCompositeOperation = 'destination-out';
-      f.lineCap = 'round';
-      f.lineWidth = 16;
-      f.strokeStyle = 'rgba(0, 0, 0, 0.9)';
-      f.beginPath();
-      f.moveTo(x - win.x - dx, y - win.y - dy);
-      f.lineTo(x - win.x, y - win.y);
-      f.stroke();
-      f.restore();
-    };
-    const onGlass = (win, x, y) => x > win.x && x < win.x + win.gw && y > win.y && y < win.y + win.gh;
-    const near = (p, x, y, rx, ry) => Math.abs(x - p.x) < rx && y < p.y + 8 && y > p.y - ry;
+    const onPile = (x, y, slack = 20) => end().piles.some(([cx, cy, rad]) => Math.abs(x - cx) < rad + slack && Math.abs(y - cy) < rad * 0.5 + slack);
 
     return {
       backdrop(ctx, w, h) {
-        const wins = windowsOf(w, h);
-        wall(ctx, w, h, wins);
-        wins.forEach((win, i) => carvedWindow(ctx, win, 100 + i * 20));
+        homecoming(ctx, w, h);
         print(ctx);
-        // cut the glass out, so the world outside shows through
-        for (const win of wins) {
-          ctx.save();
-          ctx.globalCompositeOperation = 'destination-out';
-          ctx.fillStyle = '#000'; // fully: how much is cut is the fill's opacity
-          panesPath(ctx, win);
-          ctx.fill();
-          ctx.restore();
-          glass(ctx, win);
-        }
-        const [rainy, clear] = wins;
-        // jasmine growing over the rain window's top corner
-        const reach = Math.min(170, rainy.gw * 0.55);
-        branch(ctx, rainy.x - rainy.F * 2.2, rainy.y - rainy.F * 2.1, reach, 1, 13, ['white', 'white', 'white']);
-        branch(ctx, rainy.x - rainy.F * 1.2, rainy.y - rainy.F * 2.1, reach * 0.6, 1, 15, ['white', 'white']);
-        // what stands on the sills
-        brassDiyo(ctx, diyoAt(rainy).x, diyoAt(rainy).y);
-        jasminePot(ctx, jasmineAt(rainy).x, jasmineAt(rainy).y, 21);
-        kulhad(ctx, cupAt(clear).x, cupAt(clear).y);
-        brassDiyo(ctx, lampAt(clear).x, lampAt(clear).y);
       },
 
       update(time, dt) {
-        const [rainy] = windows();
-        if (clearing > 0) {
-          rain = Math.max(0, rain - dt * 0.35);
-          clearing = Math.min(1, clearing + dt * 0.25);
-        }
-        bob = Math.max(0, bob - dt * 0.5);
-        flares.forEach((f, i) => (flares[i] = Math.max(0, f - dt * 0.6)));
-        if (!calm) for (const d of outsideRain) d.y = (d.y + d.speed * dt * rain) % 1.1;
-        // now and then a drop gathers and runs down the glass
-        if (!calm && rain > 0.2 && Math.random() < dt * 1.6 * rain && running.length < 14) {
-          const x = rainy.x + rand(4, rainy.gw - 4);
-          const y = rainy.y + rand(0, rainy.gh * 0.6);
-          running.push({ x, y, from: y, speed: rand(30, 90), size: rand(1.8, 3) });
-        }
-        for (const d of running) {
-          d.y += d.speed * dt * (0.6 + Math.random() * 0.8);
-          d.x += (Math.random() - 0.5) * 0.6;
-        }
-        for (let i = running.length - 1; i >= 0; i--) if (running[i].y > rainy.y + rainy.gh) running.splice(i, 1);
-        // the fog slowly comes back (and lifts once the sun is out)
-        if (fog) {
-          const f = fog.getContext('2d');
-          if (clearing > 0) {
-            f.save();
-            f.globalCompositeOperation = 'destination-out';
-            f.fillStyle = `rgba(0, 0, 0, ${Math.min(1, dt * 0.8)})`;
-            f.fillRect(0, 0, fog.width, fog.height);
-            f.restore();
-          } else {
-            f.globalAlpha = Math.min(1, dt * 0.06);
-            f.drawImage(fogFull, 0, 0);
-            f.globalAlpha = 1;
+        if (sunOut > 0) sunOut = Math.min(1, sunOut + dt * 0.3);
+        lamp += ((lampOn ? 1 : 0) - lamp) * Math.min(1, dt * 3);
+        if (!calm) {
+          for (const l of falling) {
+            l.y += l.fall * dt * (1 - 0.5 * sunOut);
+            l.a += l.spin * dt;
+            l.push *= 1 - Math.min(1, dt * 0.8);
+            if (l.y > 1.08) Object.assign(l, newLeaf(true));
           }
         }
-        for (const p of falling) {
-          p.vy += 60 * dt;
-          p.x += (p.vx + Math.sin(p.age * 3) * 14) * dt;
-          p.y += p.vy * dt;
-          p.age += dt;
+        for (const f of flying) {
+          f.vy += 260 * dt;
+          f.vx *= 1 - dt * 0.6;
+          f.x += f.vx * dt;
+          f.y += f.vy * dt;
+          f.a += f.spin * dt;
+          f.age += dt;
         }
-        for (const h of hearts) h.age += dt;
-        for (const [list, life] of [[hearts, 3.6], [falling, 4]]) for (let i = list.length - 1; i >= 0; i--) if (list[i].age > life) list.splice(i, 1);
+        for (const c of caught) {
+          c.age += dt;
+          c.y -= 22 * dt;
+          c.a += 0.6 * dt;
+        }
+        for (const [list, life] of [[flying, 2.6], [caught, 3]]) for (let i = list.length - 1; i >= 0; i--) if (list[i].age > life) list.splice(i, 1);
       },
 
       // a tap: one of the easter eggs
       burst(x, y) {
-        const wins = windows();
-        const [rainy, clear] = wins;
-        const boat = boatAt(clear);
-        if (near(boat, x, y, 44, 60)) {
-          bob = 1;
-          hearts.push({ x: boat.x + rand(-6, 6), y: boat.y - 56, age: 0 });
+        for (const l of falling) {
+          const [lx, ly] = where(l, world.time);
+          if (Math.hypot(x - lx, y - ly) < 28) {
+            caught.push({ x: lx, y: ly, a: l.a, size: l.size, color: l.color, age: 0 });
+            Object.assign(l, newLeaf(true));
+            return;
+          }
+        }
+        const win = windowOf(end());
+        if (Math.abs(x - (win.x + win.w / 2)) < 40 && Math.abs(y - (win.y + win.h / 2)) < 36) {
+          lampOn = !lampOn;
           return;
         }
-        for (const [i, d] of [diyoAt(rainy), lampAt(clear)].entries()) if (near(d, x, y, 26, 50)) return void (flares[i] = 1);
-        const j = jasmineAt(rainy);
-        const corner = { x: rainy.x - rainy.F, y: rainy.y - rainy.F };
-        if (near(j, x, y, 40, 80) || (x < corner.x + 120 && x > corner.x - 60 && y > corner.y - 40 && y < corner.y + 160)) {
-          for (let i = 0; i < 6; i++) falling.push({ x: x + rand(-20, 20), y: y + rand(-14, 14), vx: rand(-20, 20), vy: rand(-30, 10), spin: rand(0, 6), age: rand(-0.4, 0) });
-          return;
-        }
-        if (onGlass(rainy, x, y)) wipe(rainy, x, y, 0.1, 0.1);
+        if (y < TOP && inCrown(W, x, y)) return toss(x, y, 12, false);
+        if (onPile(x, y)) return toss(x, y, 14, true);
+        gust(x, y, 1);
       },
 
-      // a finger or the mouse drawn across: wipe the fog off the rain window
+      // a finger or the mouse drawn across: leaves swirl; through a pile, they fly
       brush(x, y, dx, dy) {
-        const [rainy] = windows();
-        if (onGlass(rainy, x, y)) wipe(rainy, x, y, dx, dy);
+        const speed = Math.hypot(dx, dy);
+        if (speed < 2) return;
+        gust(x, y, Math.min(1, speed / 20));
+        if (onPile(x, y, 0) && Math.random() < 0.5) toss(x, y, 2, true);
       },
 
-      // every hidden message found: the rain stops and the sun comes out
+      // every hidden message found: the sun breaks through and the tree blossoms
       celebrate() {
-        clearing = Math.max(clearing, 0.001);
+        if (sunOut > 0) return;
+        sunOut = 0.001;
+        const r = seeded(151);
+        for (const [cx, cy, rad] of crownOf(W)) {
+          for (let i = 0; i < 9; i++) {
+            const a = r() * Math.PI * 2;
+            const d = Math.sqrt(r()) * rad;
+            blossoms.push({ x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d * 0.75, size: 3 + r() * 2.5, at: r() * 3 });
+          }
+        }
       },
 
       draw(ctx, time) {
-        const view = this.view ?? { top: 0, height: 900 };
-        const [rainy, clear] = windows();
-        if (!beads || beadsFor !== world.height) {
-          beads = [beadsOf(rainy, 87, Math.round((rainy.gw * rainy.gh) / 900)), beadsOf(clear, 89, Math.round((clear.gw * clear.gh) / 4000))];
-          beadsFor = world.height;
+        Object.assign(view, this.view ?? {});
+        // the sun breaking through: warm light over everything
+        if (sunOut > 0) stamp(ctx, glow(Math.round(Math.max(W, view.height) * 0.7), '255, 214, 150'), W * 0.8, view.top + view.height * 0.85, { alpha: 0.55 * sunOut });
+        // the second light in the house
+        const win = windowOf(end());
+        if (lamp > 0.01 && win.y > view.top - 100 && win.y < view.top + view.height + 100) {
+          stamp(ctx, glow(70, '255, 210, 130'), win.x + win.w / 2, win.y + win.h / 2, { alpha: 0.8 * lamp });
+          ctx.fillStyle = `rgba(255, 232, 170, ${lamp})`;
+          ctx.fillRect(win.x, win.y, win.w, win.h);
         }
-        const seen = (win) => win.y + win.gh + 200 > view.top && win.y - 200 < view.top + view.height;
-
-        if (seen(rainy)) {
-          ctx.save();
-          panesPath(ctx, rainy);
-          ctx.clip();
-          // once the rain stops, the sky outside turns gold
-          if (clearing > 0) {
-            ctx.fillStyle = `rgba(255, 206, 140, ${0.4 * clearing})`;
-            ctx.fillRect(rainy.x, rainy.y, rainy.gw, rainy.gh);
-          }
-          // the rain outside
-          if (rain > 0.01) {
-            ctx.lineWidth = 1;
-            ctx.lineCap = 'round';
-            for (const d of outsideRain) {
-              const x = rainy.x + d.x * (rainy.gw + 30);
-              const y = rainy.y + d.y * rainy.gh - 20;
-              ctx.strokeStyle = `rgba(200, 214, 236, ${d.alpha * rain})`;
-              ctx.beginPath();
-              ctx.moveTo(x, y);
-              ctx.lineTo(x - d.len * 0.15, y + d.len);
-              ctx.stroke();
-            }
-          }
-          ctx.drawImage(fogFor(rainy), rainy.x, rainy.y, rainy.gw, rainy.gh);
-          // drops resting on the glass, and drops running down, each leaving a trail
-          const fade = 1 - 0.7 * clearing;
-          for (const b of beads[0]) drop(ctx, b.x, b.y, b.size, fade);
-          for (const d of running) {
-            ctx.strokeStyle = `rgba(220, 230, 245, ${0.22 * fade})`;
-            ctx.lineWidth = d.size * 0.9;
+        // blossom on the tree, opening one by one
+        for (const b of blossoms) {
+          const k = Math.min(1, Math.max(0, sunOut * 4 - b.at));
+          if (!k || b.y > view.top + view.height + 20) continue;
+          ctx.fillStyle = 'rgba(255, 236, 236, 0.95)';
+          for (let p = 0; p < 5; p++) {
+            const a = (p / 5) * Math.PI * 2;
             ctx.beginPath();
-            ctx.moveTo(d.x, d.from);
-            ctx.lineTo(d.x, d.y);
-            ctx.stroke();
-            drop(ctx, d.x, d.y, d.size, fade);
-          }
-          ctx.restore();
-          flame(ctx, diyoAt(rainy).x, diyoAt(rainy).y - 13, time, flares[0]);
-          // sunlight through the window, falling across the wall
-          if (clearing > 0) {
-            ctx.save();
-            ctx.fillStyle = `rgba(255, 214, 150, ${0.22 * clearing})`;
-            ctx.filter = 'blur(18px)';
-            ctx.beginPath();
-            ctx.moveTo(rainy.x, rainy.y);
-            ctx.lineTo(rainy.x + rainy.gw, rainy.y);
-            ctx.lineTo(rainy.x + rainy.gw - 160, rainy.y + rainy.gh + 520);
-            ctx.lineTo(rainy.x - 160, rainy.y + rainy.gh + 520);
-            ctx.closePath();
+            ctx.arc(b.x + Math.cos(a) * b.size * 0.6 * k, b.y + Math.sin(a) * b.size * 0.6 * k, b.size * 0.5 * k, 0, Math.PI * 2);
             ctx.fill();
-            ctx.restore();
+          }
+          ctx.fillStyle = 'rgba(232, 150, 160, 0.9)';
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.size * 0.25 * k, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // leaves thrown up from a pile, or shaken off the tree
+        for (const f of flying) stamp(ctx, leafSprite(f.color, f.size), f.x, f.y, { angle: f.a, alpha: Math.min(1, (2.6 - f.age) / 0.6) });
+        // caught leaves, glowing as they float away
+        for (const c of caught) {
+          const k = c.age / 3;
+          stamp(ctx, glow(26, '255, 222, 160'), c.x, c.y, { alpha: 0.9 * (1 - k) });
+          stamp(ctx, leafSprite(c.color, c.size), c.x, c.y, { angle: c.a, scale: 1 + k * 0.3, alpha: 1 - k });
+        }
+        // the leaves falling past, turning over as they go
+        if (!calm) {
+          for (const l of falling) {
+            const [x, y] = where(l, time);
+            const turn = 0.35 + 0.65 * Math.abs(Math.cos(time * 1.7 + l.phase));
+            stamp(ctx, leafSprite(l.color, l.near ? l.size * 2 : l.size, l.near ? 2 : 0), x, y, { angle: l.a, alpha: l.near ? 0.85 : 0.95, flip: turn });
           }
         }
-
-        if (seen(clear)) {
-          ctx.save();
-          panesPath(ctx, clear);
-          ctx.clip();
-          for (const b of beads[1]) drop(ctx, b.x, b.y, b.size, 0.8);
-          ctx.restore();
-          flame(ctx, lampAt(clear).x, lampAt(clear).y - 13, time + 2, flares[1]);
-          // steam from the chiya
-          const cup = cupAt(clear);
-          ctx.lineCap = 'round';
-          ctx.lineWidth = 2.4;
-          for (let i = 0; i < 3; i++) {
-            const k = (time * 0.35 + i / 3) % 1;
-            const [x0, y0] = [cup.x + (i - 1) * 5, cup.y - 34 - k * 40];
-            ctx.strokeStyle = `rgba(255, 255, 255, ${0.4 * Math.sin(Math.PI * k)})`;
-            ctx.beginPath();
-            ctx.moveTo(x0, y0);
-            ctx.bezierCurveTo(x0 + 7 * Math.sin(time + i), y0 - 12, x0 - 7 * Math.sin(time * 1.3 + i), y0 - 22, x0, y0 - 32);
-            ctx.stroke();
-          }
-          // the paper boat on the sill, rocking when tapped
-          const boat = boatAt(clear);
-          ctx.save();
-          ctx.translate(boat.x, boat.y);
-          ctx.rotate(Math.sin(time * 5) * 0.14 * bob);
-          paperBoat(ctx, Math.min(1.25, 0.85 + W * 0.0004));
-          ctx.restore();
-          for (const h of hearts) {
-            const k = h.age / 3.6;
-            ctx.save();
-            ctx.translate(h.x + Math.sin(h.age * 2.2) * 8, h.y - k * 120);
-            ctx.fillStyle = `rgba(206, 84, 96, ${0.85 * Math.sin(Math.PI * Math.min(1, k * 1.2))})`;
-            heart(ctx, 18 * (0.9 + k * 0.4));
-            ctx.restore();
-          }
-        }
-
-        for (const p of falling) if (p.age > 0) flower(ctx, p.x, p.y, 4.2, p.spin + p.age * 2, Math.min(1, (4 - p.age) / 1.2));
       },
     };
   },

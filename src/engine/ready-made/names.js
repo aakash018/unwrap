@@ -5,5 +5,5 @@ export const READY_MADE_NAMES = [
   { id: 'love-sky', theme: 'love', name: 'A sky for you', note: 'Love. Roses to unwrap, notes, photos, a letter, your voice, a promise to scratch off, and three hidden messages.' },
   { id: 'birthday-garden', theme: 'birthday', name: 'A garden for you', note: 'Birthday. Butterflies to let out, notes, photos, a letter, your singing, a coupon to scratch off, and candles to blow out.' },
   { id: 'anniversary-lake', theme: 'anniversary', name: 'A lake for two', note: 'Anniversary. A paper crane to unwrap, notes, photos of you two, a letter, your song, a promise for the year ahead, and lamps to set afloat.' },
-  { id: 'sorry-rain', theme: 'sorry', name: 'After the rain', note: 'Sorry. A paper crane folded for them, what you should have said, photos of better days, a letter, your voice, a promise to scratch off, and rain that stops.' },
+  { id: 'sorry-rain', theme: 'sorry', name: 'The long way home', note: 'Sorry. A paper crane folded for them, what you should have said, photos of better days, a letter, your voice, a promise to scratch off, and a light left on.' },
 ];

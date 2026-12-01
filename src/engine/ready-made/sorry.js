@@ -1,16 +1,18 @@
-// "After the rain": a ready-made gift on the Sorry theme, for saying sorry
-// properly. Sincere, not a joke; all of it can be changed, moved or removed
-// once it's started.
+// "The long way home": a ready-made gift on the Sorry theme (autumn dusk),
+// for saying sorry properly. Sincere, not a joke; all of it can be changed,
+// moved or removed once it's started. (Its id is still 'sorry-rain', from
+// when the theme was rain: saved gifts and its cover use that id.)
 //
 // Down the page: the apology up front, a paper crane folded for them in a gift
 // box, three things I should have said, some photos of better days, a letter,
-// a voice note, a promise to scratch off, and a last line under the sunny window. Three
-// hidden messages lead to the paper boat, and finding them all stops the rain
-// (see themes/sorry.js).
+// a voice note, a promise to scratch off, and a last line on the dark hill by
+// the little house. Three hidden messages lead to its lit window, and finding
+// them all makes the sun break through and the tree blossom (themes/sorry.js).
 
-const SOFT = '#5C5249'; // body (warm dark ink on the lime-washed wall)
-const PALE = '#2D2823'; // headings and the lines that matter most
-const SLATE = '#46597A';
+const SOFT = '#4A2E2A'; // body (warm dark ink on the dusk sky)
+const PALE = '#33201D'; // headings and the lines that matter most
+const WINE = '#7A2E2A'; // ribbon and wax seal
+const CREAM = '#F6DCC0'; // the last line, on the dark hill
 
 const LEFT = { align: 'left' };
 const text = (words, mobile, tablet, desktop, color = SOFT) => ({ type: 'text', mobile, tablet, desktop, props: { text: words, align: 'center', color } });
@@ -32,14 +34,14 @@ export default function sorry({ to, from }) {
 
     // ── a paper crane, folded for them ──
     text('I folded this for you. Slowly.', [45, 684, 340], [44, 860, 230, { size: 21, ...LEFT }], [90, 1130, 480, { size: 26, ...LEFT }]),
-    { type: 'giftbox', mobile: [65, 790, 300], tablet: [276, 750, 340], desktop: [640, 880, 470], props: { present: 'crane', src: '', tag: `for ${you}`, ribbon: SLATE, petals: 'jasmine' } },
+    { type: 'giftbox', mobile: [65, 790, 300], tablet: [276, 750, 340], desktop: [640, 880, 470], props: { present: 'crane', src: '', tag: `for ${you}`, ribbon: WINE, petals: 'autumn' } },
     text('With every fold,\nsomething I should have said.', [45, 1238, 340], [44, 930, 230, { size: 25, ...LEFT }], [90, 1196, 560, { size: 32, ...LEFT }], PALE),
 
     // ── three things I should have said ──
     heading('What I should have said', [25, 1306, 380], [40, 1320, 560, { size: 50 }], [100, 1690, 1000, { size: 68 }]),
-    sticky('You were right to be hurt…', '…and I should have listened before I explained.', '#C9D6E6', [28, 1386, 226, { rotation: -4 }], [40, 1432, 250, { rotation: -4 }], [50, 1850, 300, { rotation: -5 }]),
-    sticky('I’m not asking you to forget it…', '…only to let me show you it won’t happen again.', '#EBD9C4', [178, 1622, 226, { rotation: 3 }], [346, 1500, 250, { rotation: 3 }], [450, 1910, 300, { rotation: 2 }]),
-    sticky('I miss us…', '…the easy way we were. I want to earn it back.', '#E7C8CC', [30, 1866, 226, { rotation: -2 }], [130, 1762, 250, { rotation: -2 }], [850, 1840, 300, { rotation: -3 }]),
+    sticky('You were right to be hurt…', '…and I should have listened before I explained.', '#F3E3C8', [28, 1386, 226, { rotation: -4 }], [40, 1432, 250, { rotation: -4 }], [50, 1850, 300, { rotation: -5 }]),
+    sticky('I’m not asking you to forget it…', '…only to let me show you it won’t happen again.', '#ECC9B0', [178, 1622, 226, { rotation: 3 }], [346, 1500, 250, { rotation: 3 }], [450, 1910, 300, { rotation: 2 }]),
+    sticky('I miss us…', '…the easy way we were. I want to earn it back.', '#E9D3B4', [30, 1866, 226, { rotation: -2 }], [130, 1762, 250, { rotation: -2 }], [850, 1840, 300, { rotation: -3 }]),
 
     // ── photos of better days, with the letter beside them on a desktop ──
     heading('Us, on better days', [25, 2180, 380], [30, 2130, 330, { size: 44 }], [40, 2400, 540, { size: 58 }]),
@@ -81,8 +83,8 @@ Whenever you’re ready, I’m here.
 
 माफ गर, र मायासहित,
 ${from || 'me'}`,
-        envelopeColor: '#C9D3E2',
-        sealColor: SLATE,
+        envelopeColor: '#F1DCC0',
+        sealColor: WINE,
       },
     },
 
@@ -100,15 +102,15 @@ ${from || 'me'}`,
       props: { hiddenText: 'From now on: I listen first,\nand I say sorry sooner.', coverText: 'scratch gently', resetKey: 0 },
     },
 
-    // ── at the end, by the window ──
+    // ── at the end, by the little house ──
     heading('When you’re ready', [25, 3790, 380], [40, 3540, 560, { size: 60 }], [100, 3720, 1000, { size: 92 }]),
-    text(`Take all the time you need.\nI’ll be right here when the rain stops.${from ? `\n\n— ${from}` : ''}`, [45, 3856, 340], [100, 3630, 440, { size: 20 }], [300, 3850, 600, { size: 24 }]),
-    // at the very end, under the window where the sun has come back
-    text('पानी पर्छ, फेरि घाम लाग्छ\nRain falls. The sun comes back.', [45, 4540, 340], [150, 4330, 340, { size: 19 }], [430, 4580, 340, { size: 21 }], PALE),
+    text(`Take all the time you need.\nI’ll be right here, with the light on.${from ? `\n\n— ${from}` : ''}`, [45, 3856, 340], [100, 3630, 440, { size: 20 }], [300, 3850, 600, { size: 24 }]),
+    // at the very end, on the dark hill in front of the house
+    text('पात झर्छ, फेरि पालुवा आउँछ\nLeaves fall. Spring comes back.', [45, 4540, 340], [150, 4330, 340, { size: 19 }], [430, 4580, 340, { size: 21 }], CREAM),
 
     // ── hidden ──
-    secret('You found one.\n\nThere are two more. The last waits by the window, at the very end.', [352, 176, 44], [560, 170, 44], [1140, 640, 48]),
+    secret('You found one.\n\nThere are two more. The last waits by the little house, at the very end.', [352, 176, 44], [560, 170, 44], [1140, 640, 48]),
     secret('I’m sorry I made you feel alone in it.\n\nYou weren’t. You won’t be.', [382, 3140, 44], [590, 2060, 44], [18, 2320, 48]),
-    secret('Tap the paper boat on the windowsill below.\n\nIt’s carrying something for you.', [366, 3790, 44], [570, 3040, 44], [1120, 3660, 48]),
+    secret('Tap the lit window of the little house below.\n\nSomeone left a light on for you.', [366, 3790, 44], [570, 3040, 44], [1120, 3660, 48]),
   ];
 }

@@ -45,7 +45,7 @@ Read `README.md` for setup and the folder map.
   one it came from isn't saved. "Template" stays the word for invitations. Four so
   far: Love, "A sky for you"; Birthday, "A garden for you" (for anyone, not
   only a partner); Anniversary, "A lake for two" (a paper crane in the box:
-  cranes pair for life); and Sorry, "After the rain" (1 Dec 2026). The first
+  cranes pair for life); and Sorry, "The long way home" (1 Dec 2026). The first
   three are sweet and a little funny; Sorry is sincere, not a joke. All have
   Nepali accents, and easter eggs that lead to each other.
 - **Easter eggs:** the Hidden message block (`blocks/secret`) is a tiny star;
@@ -263,26 +263,24 @@ Read `README.md` for setup and the folder map.
   have a top scene, a calm middle and an ending, each a real place at one time
   of day with its own colours (plum, lilac, teal). The founder picks the scene
   from a few ideas (25 Nov 2026). Sorry · माफ गर (1 Dec 2026, in Marigold's
-  place; `themes/sorry.js`): "the rain window", inside a Kathmandu house on a
-  monsoon evening. Light AND dark (founder, 1 Dec 2026: a dark night was "way
-  too dark", then a grey rainy sky "even worse", flat): the room is light, a
-  warm lime-washed wall lit by brass diyos with red clay at its foot; the dark
-  is outside, seen through a carved wooden window (beaded frame, lintel with
-  curled ends) onto blue rain over Patan's roofs, drops running down the
-  glass, fog at its foot, jasmine over its corner. On a computer the window
-  sits right of the opening words. The page ends at a second window where the
-  sun is back (gold sky, wet roofs, a faint rainbow), a steaming cup of chiya
-  and the paper boat on its sill. The world outside is two parallax layers,
-  seen only through panes cut out of the backdrop (cut with an opaque fill:
-  `destination-out` removes only as much as the fill's opacity), painted
-  where they'll be when their window is mid-screen (`shiftFor`). Easter eggs:
-  draw on the fogged glass and it wipes (it fogs again slowly), tap a diyo
-  and it flares, tap the jasmine and flowers fall, tap the boat and it rocks
-  and a heart rises; all hidden messages found and the rain stops, the fog
-  lifts, the window turns gold and sunlight falls across the wall. Its
-  ready-made is "After the rain"
-  (`ready-made/sorry.js`: a paper crane in the box, jasmine petals, what I
-  should have said, a sincere letter, a promise). Marigold was removed: a
+  place; `themes/sorry.js`): "autumn dusk", a feeling rather than a place
+  (founder, 1 Dec 2026: "a sad warm feel", someone who knows they were wrong).
+  Rain (a night, a grey sky, a room with a window) was tried and rejected as
+  too dark, then flat, then not premium; the dusk was mocked on the design
+  canvas first ("Unwrap dashboard" › Sorry theme). A dusky mauve-rose sky
+  warming to peach and gold down the page, long clouds lit from below; a dark
+  tree leaning in from the left edge with a crown of amber, rust and gold
+  leaves (a near layer); leaves falling past the words all the way down (live,
+  a few big and out of focus); at the end the sun low over rolling rust hills,
+  a small house with one lit window, a path up to it, its tree with the last
+  leaves, piles of leaves in front. Text stays dark brown on the sky; the last
+  line is cream on the dark hill. Easter eggs: catch a falling leaf (it glows
+  and floats off), tap the tree for a flurry, tap or sweep a pile and it flies
+  up, drag across the sky and the leaves swirl, tap the window and a second
+  light comes on; all hidden messages found and the sun breaks through and the
+  tree blossoms. Its ready-made is "The long way home" (id still
+  `sorry-rain`; `ready-made/sorry.js`: a paper crane in the box, autumn-leaf
+  petals, what I should have said, a sincere letter, a promise). Marigold was removed: a
   gift saved on it shows as plain in its cream (`RETIRED` in themes/index.js,
   used by page/saved.js). If a
   theme's text colours change, list the old ones in its `oldInks`. Light painted
