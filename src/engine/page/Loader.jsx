@@ -38,7 +38,7 @@ const SHADES = {
   love: ['#12070f', '#34173a'],
   birthday: ['#150b20', '#41295f'],
   anniversary: ['#04161a', '#164149'],
-  marigold: ['#170506', '#4a1019'],
+  sorry: ['#3a2c22', '#8a6e58'],
   plain: ['#141110', '#3a322b'],
 };
 

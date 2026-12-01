@@ -10,18 +10,20 @@ import gardenWedding from "./garden-wedding.jpg";
 import hinduWedding from "./hindu-wedding.jpg";
 import love from "./love.jpg";
 import loveSky from "./love-sky.jpg";
-import marigold from "./marigold.jpg";
+import sorry from "./sorry.jpg";
+import sorryRain from "./sorry-rain.jpg";
 
 // (the plain theme has no picture)
 export const COVERS: Record<TemplateId | ThemeId | ReadyMadeId, StaticImageData | null> = {
   "hindu-wedding": hinduWedding,
   "garden-wedding": gardenWedding,
   love,
-  marigold,
+  sorry,
   birthday,
   anniversary,
   plain: null,
   "love-sky": loveSky,
   "birthday-garden": birthdayGarden,
   "anniversary-lake": anniversaryLake,
+  "sorry-rain": sorryRain,
 };

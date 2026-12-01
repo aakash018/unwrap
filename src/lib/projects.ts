@@ -15,9 +15,9 @@ export const TEMPLATES: { id: TemplateId; name: string; note: string }[] = [
 
 export const THEMES: { id: ThemeId; name: string }[] = [
   { id: "love", name: "Love" },
-  { id: "marigold", name: "Marigold" },
   { id: "birthday", name: "Birthday" },
   { id: "anniversary", name: "Anniversary" },
+  { id: "sorry", name: "Sorry" },
   { id: "plain", name: "Plain" },
 ];
 

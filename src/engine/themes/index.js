@@ -1,7 +1,7 @@
 // Theme registry — the backgrounds a gift can have. (Invitations have no
 // theme: their template brings its own scenery.)
 //
-// Each theme (see love.js, marigold.js …) has:
+// Each theme (see love.js, sorry.js …) has:
 //   id, label, nepali   – names shown in the picker
 //   background          – the CSS paper behind everything
 //   ink, inkSoft        – text colours that read well on it (headings, body)
@@ -26,9 +26,9 @@
 // To add a theme: copy one of the files, change it, and add it below.
 
 import love from './love';
-import marigold from './marigold';
 import birthday from './birthday';
 import anniversary from './anniversary';
+import sorry from './sorry';
 
 const plain = {
   id: 'plain',
@@ -41,7 +41,12 @@ const plain = {
   createScene: null, // nothing moving
 };
 
-export const THEMES = { love, marigold, birthday, anniversary, plain };
+export const THEMES = { love, birthday, anniversary, sorry, plain };
 
 // Order in the picker.
-export const THEME_ORDER = ['love', 'marigold', 'birthday', 'anniversary', 'plain'];
+export const THEME_ORDER = ['love', 'birthday', 'anniversary', 'sorry', 'plain'];
+
+// Themes that were taken away, and what a gift made on one shows instead
+// (page/saved.js): Marigold (removed 1 Dec 2026, Sorry took its place) becomes
+// a plain page in its warm cream, so its dark words still read.
+export const RETIRED = { marigold: { theme: 'plain', background: '#F6EEDD' } };

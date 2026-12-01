@@ -39,7 +39,7 @@ export function upgrade(saved) {
   return {
     format: FORMAT,
     kind: 'gift',
-    theme: saved.theme === 'wedding' ? 'marigold' : saved.theme,
+    theme: saved.theme === 'wedding' ? 'marigold' : saved.theme, // (Marigold is retired since: page/saved.js shows its stand-in)
     background: saved.background,
     elements: saved.blocks,
   };

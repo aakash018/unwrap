@@ -3,7 +3,7 @@
 
 import { PAGE_WIDTH } from '../config';
 import { stackSections } from '../blocks';
-import { THEMES } from '../themes';
+import { RETIRED, THEMES } from '../themes';
 import { FORMAT } from './format';
 
 const NIGHT = '#120B1E'; // below an invitation's last chapter, which ends at night
@@ -16,6 +16,8 @@ export function toPage(saved) {
     const blocks = stackSections(saved.chapters.map((chapter) => ({ ...chapter, frame })));
     return { kind: 'invitation', template: saved.template, theme: 'plain', background: NIGHT, blocks };
   }
+  // a theme that was taken away: its stand-in (themes/index.js)
+  if (RETIRED[saved.theme]) saved = { ...saved, ...RETIRED[saved.theme] };
   // text in a colour the theme used to have takes its new one
   const inks = THEMES[saved.theme]?.oldInks ?? {};
   const blocks = saved.elements.map((one) => {
