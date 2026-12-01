@@ -12,6 +12,8 @@
 //
 // The selected thing's settings, and a gift's theme, are on the right
 // (components/Inspector); saved · ▶ · Publish at the top right (Actions.jsx).
+// At the right of the panel's title, a button hides both side panels so the
+// canvas has the whole screen (founder, 1 Dec 2026; also ⌘/Ctrl+\, Editor.jsx).
 import { BLOCKS } from '../../blocks';
 import LayersList from './LayersList';
 import ChaptersList from './ChaptersList';
@@ -73,7 +75,7 @@ function Tiles({ group, onAdd }) {
 
 // `open` / `onOpen`: which tab shows (the editor keeps it, so the right panel
 // can open the Theme tab)
-export default function Toolbar({ page, dispatch, onAdd, onHome, open, onOpen }) {
+export default function Toolbar({ page, dispatch, onAdd, onHome, open, onOpen, onHidePanels }) {
   const tabs = page.kind === 'invitation' ? INVITATION_TABS : GIFT_TABS;
   const tab = tabs.find(({ id }) => id === open) ?? tabs[0];
 
@@ -88,7 +90,12 @@ export default function Toolbar({ page, dispatch, onAdd, onHome, open, onOpen })
       </nav>
 
       <div data-scroll className="flex min-w-0 flex-1 flex-col overflow-y-auto">
-        <header className="flex h-11 shrink-0 items-center border-b border-line px-3 text-[12px] font-semibold">{tab.label}</header>
+        <header className="flex h-11 shrink-0 items-center justify-between border-b border-line pr-1.5 pl-3 text-[12px] font-semibold">
+          {tab.label}
+          <button type="button" onClick={onHidePanels} aria-label="Hide the side panels" title="Hide the side panels (⌘\)" className="grid size-8 place-items-center rounded-md text-soft hover:bg-stone-100 hover:text-ink">
+            <Icon name="panels" />
+          </button>
+        </header>
         <div className="p-2">
           {tab.id === 'layers' && <LayersList page={page} dispatch={dispatch} />}
           {tab.id === 'chapters' && <ChaptersList page={page} dispatch={dispatch} />}

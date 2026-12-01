@@ -70,15 +70,16 @@ export default function Canvas({ page, dispatch, apiRef, device, onDevice, actio
   const pageHeight = usePageHeight(pageRef, page.blocks, zoom, { min: Math.max(screen.screenHeight, theme.minHeight ?? 0) });
   useEditorKeys(page, dispatch);
 
-  // a gift: everything off the page, after a clear warning (there's no undo)
+  // a gift: everything off the page, after a clear warning (⌘/Ctrl+Z brings it back)
   const clearAll = () => {
     const count = page.blocks.length;
-    const asked = `Clear everything on the page?\n\nAll ${count} ${count === 1 ? 'element' : 'elements'} will be removed: words, photos, surprises. The theme and who it's for stay.\n\nThis can't be undone.`;
+    const asked = `Clear everything on the page?\n\nAll ${count} ${count === 1 ? 'element' : 'elements'} will be removed: words, photos, surprises. The theme and who it's for stay.\n\nYou can undo this with Ctrl+Z (⌘Z on a Mac).`;
     if (window.confirm(asked)) dispatch({ type: 'CLEAR_ALL' });
   };
 
-  // the tool, and its keys (not while typing, nor with ⌘/Ctrl)
-  const [tool, setTool] = useState('move');
+  // the tool, and its keys (not while typing, nor with ⌘/Ctrl). Try it to
+  // start with (founder, 1 Dec 2026), so the page works as the gift will.
+  const [tool, setTool] = useState('interact');
   useEffect(() => {
     const onKey = (e) => {
       const typing = e.target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName);

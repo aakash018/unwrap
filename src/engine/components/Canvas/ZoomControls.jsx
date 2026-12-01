@@ -2,10 +2,11 @@
 //   [Move][Try it] | [−] 100% [+] | Fit width | Fit screen
 // Move (V, a hand: founder, 27 Nov 2026): the elements don't react to the
 // pointer, they can only be picked, dragged, resized, rotated. Try it (I, the
-// pointer): they work as on the gift (a box opens, a card scratches). Each says its name and key on
+// pointer, chosen when the editor opens): they work as on the gift (a box
+// opens, a card scratches). Each says its name and key on
 // hover, at once. Clicking the percentage resets to 100%. A gift with
-// something on it also gets Clear all (🗑, at the end), which asks first:
-// there's no undo.
+// something on it also gets Clear all (🗑, at the end), which asks first
+// (⌘/Ctrl+Z undoes it).
 
 import Icon from '../shared/Icon';
 

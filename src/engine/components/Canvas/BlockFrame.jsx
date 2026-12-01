@@ -7,6 +7,8 @@
 //   • double-click    → type into text blocks
 // With the Move tool (`tool`, Canvas.jsx) nothing inside it gets the pointer:
 // a gift box doesn't open, a scratch card doesn't scratch; it's only moved.
+// The pointer is then a hand (a closed one while dragging); with Try it,
+// the four-way move arrows.
 //
 // Two ways a block can respond to width changes (set in blocks/index.js):
 //   resize: 'reflow' – content fills the new width (text re-wraps, photos grow)
@@ -72,7 +74,7 @@ export default function BlockFrame({ block, isSelected, zoom, dispatch, pageWidt
       data-frame
       data-id={block.id}
       data-section={def.section ? '' : undefined}
-      className={`group absolute ${def.section ? '' : 'touch-none'} ${isEditing || def.section ? '' : 'cursor-move'} ${isEditing ? '' : 'select-none'}`}
+      className={`group absolute ${def.section ? '' : 'touch-none'} ${isEditing || def.section ? '' : tool === 'move' ? 'cursor-grab active:cursor-grabbing' : 'cursor-move'} ${isEditing ? '' : 'select-none'}`}
       style={{ left, top: y, width, transform: rotation ? `rotate(${rotation}deg)` : undefined }}
       onPointerDown={onPointerDown}
       onClickCapture={gestures.swallowClickAfterDrag}

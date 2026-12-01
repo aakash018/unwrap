@@ -13,6 +13,13 @@
 // Toolbar and Canvas both read `page` and send changes with `dispatch`.
 // Every change is also sent to the Preview tab, if one is open.
 //
+// Hide both side panels (the button by the left panel's title, or ⌘/Ctrl+\);
+// a button at the canvas's top left brings them back. Remembered.
+//
+// Undo: ⌘/Ctrl+Z; redo: ⌘/Ctrl+Shift+Z or Ctrl+Y (state/history.js: a drag or
+// a run of typing is one step). While typing in a box, those keys undo the
+// typing instead, as usual.
+//
 // An INVITATION is made of its template's chapters: you fill them in, and may
 // reorder or remove them. A GIFT is made freely: a theme, and elements.
 //
@@ -31,14 +38,24 @@ import Toolbar from './components/Toolbar/Toolbar';
 import Canvas from './components/Canvas/Canvas';
 import Inspector, { showsInspector } from './components/Inspector/Inspector';
 import { pageReducer, openPage } from './state/pageReducer';
+import { startHistory, withHistory } from './state/history';
 import { toSaved } from './page/saved';
 import Actions from './components/Actions';
 import { sendPage, answerPreviews } from './preview/channel';
 import { BLOCKS } from './blocks';
 import { shownIn } from './page/layouts';
 import { DEVICES } from './config';
+import Icon from './components/shared/Icon';
 
 const DEVICE = 'unwrap-editor-device'; // remembers the last choice
+const BARE = 'unwrap-editor-bare'; // remembers whether the side panels are hidden
+function savedBare() {
+  try {
+    return localStorage.getItem(BARE) === '1';
+  } catch {
+    return false;
+  }
+}
 function savedDevice() {
   try {
     const id = localStorage.getItem(DEVICE);
@@ -48,8 +65,12 @@ function savedDevice() {
   }
 }
 
+const editing = withHistory(pageReducer); // the page, and the pages before it (for undo)
+const begin = (saved) => startHistory(openPage(saved));
+
 export default function Editor({ saved, onChange, previewUrl, channel, onHome, status, publish }) {
-  const [page, change] = useReducer(pageReducer, saved, openPage);
+  const [history, change] = useReducer(editing, saved, begin);
+  const page = history.present;
 
   // Mobile · Tablet · Desktop. A gift has a layout for each: what's moved is
   // moved in that one, and everything below sees the elements as placed there.
@@ -64,6 +85,17 @@ export default function Editor({ saved, onChange, previewUrl, channel, onHome, s
   };
   const layout = page.kind === 'gift' ? device : 'mobile';
 
+  // the side panels hidden, so the canvas has the whole screen
+  const [bare, setBare] = useState(savedBare);
+  const showPanels = (show) => setBare(!show);
+  useEffect(() => {
+    try {
+      localStorage.setItem(BARE, bare ? '1' : '0');
+    } catch {
+      // private mode: just don't remember it
+    }
+  }, [bare]);
+
   // Removing a chapter loses its words, so ask first.
   const { blocks } = page;
   const shown = useMemo(() => (page.kind === 'gift' ? { ...page, layout, blocks: shownIn(page.blocks, layout) } : { ...page, layout }), [page, layout]);
@@ -73,10 +105,30 @@ export default function Editor({ saved, onChange, previewUrl, channel, onHome, s
         const def = BLOCKS[blocks.find(({ id }) => id === action.id)?.type];
         if (def?.section && !window.confirm(`Remove "${def.label}"? Its words will be lost.`)) return;
       }
-      change(action.type === 'UPDATE_FRAME' || action.type === 'ADD_BLOCK' ? { layout, ...action } : action);
+      // (`at`: when, so a drag or a run of typing becomes one undo step)
+      change({ ...(action.type === 'UPDATE_FRAME' || action.type === 'ADD_BLOCK' ? { layout, ...action } : action), at: Date.now() });
     },
     [blocks, layout],
   );
+
+  // Undo and redo from the keyboard (not while typing: there they undo the typing)
+  useEffect(() => {
+    const onKey = (e) => {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
+      const typing = e.target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName);
+      if (typing) return;
+      const key = e.key.toLowerCase();
+      if (key === '\\' || e.code === 'Backslash') {
+        e.preventDefault();
+        setBare((was) => !was);
+      } else if (key === 'z' || key === 'y') {
+        e.preventDefault();
+        change({ type: key === 'y' || e.shiftKey ? 'REDO' : 'UNDO' });
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   // The canvas fills this in, so we can ask it where the user is looking.
   const canvasApi = useRef(null);
@@ -116,11 +168,24 @@ export default function Editor({ saved, onChange, previewUrl, channel, onHome, s
   const panel = showsInspector(page);
 
   return (
-    // (the right panel only shows when there's something in it)
-    <div className={`grid h-screen overflow-hidden ${panel ? 'grid-cols-[304px_1fr_248px]' : 'grid-cols-[304px_1fr]'}`}>
-      <Toolbar page={shown} dispatch={dispatch} onAdd={addBlock} onHome={onHome} open={leftTab} onOpen={setLeftTab} />
-      <Canvas page={shown} dispatch={dispatch} apiRef={canvasApi} device={device} onDevice={chooseDevice} actions={panel ? null : actions} />
-      {panel && <Inspector page={shown} dispatch={dispatch} actions={actions} onShowThemes={() => setLeftTab('theme')} />}
+    // (the right panel only shows when there's something in it; neither shows
+    // while they're hidden)
+    <div className={`relative grid h-screen overflow-hidden ${bare ? 'grid-cols-[1fr]' : panel ? 'grid-cols-[304px_1fr_248px]' : 'grid-cols-[304px_1fr]'}`}>
+      {!bare && <Toolbar page={shown} dispatch={dispatch} onAdd={addBlock} onHome={onHome} open={leftTab} onOpen={setLeftTab} onHidePanels={() => showPanels(false)} />}
+      <Canvas page={shown} dispatch={dispatch} apiRef={canvasApi} device={device} onDevice={chooseDevice} actions={panel && !bare ? null : actions} />
+      {panel && !bare && <Inspector page={shown} dispatch={dispatch} actions={actions} onShowThemes={() => setLeftTab('theme')} />}
+      {bare && (
+        <button
+          type="button"
+          onClick={() => showPanels(true)}
+          aria-label="Show the side panels"
+          title="Show the side panels (⌘\)"
+          className="absolute top-4 left-4 z-30 flex h-10 items-center gap-2 rounded-xl border border-line bg-white px-3 text-[13px] shadow-lg hover:bg-stone-50"
+        >
+          <Icon name="panels" />
+          Show panels
+        </button>
+      )}
     </div>
   );
 }
