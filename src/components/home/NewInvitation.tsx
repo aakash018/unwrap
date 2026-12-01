@@ -5,7 +5,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { startProgress } from "@/components/PageProgress";
+import { startProgress, stopProgress } from "@/components/PageProgress";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { TemplateId } from "@/engine/page/types";
 import { startProject } from "@/app/projects/actions";
@@ -26,14 +26,18 @@ export default function NewInvitation({ children, className }: { children?: Reac
     const form = new FormData(event.currentTarget);
     const word = (name: string) => String(form.get(name) ?? "").trim();
     setState("starting");
+    startProgress(); // (now, not once it's made: making it takes a moment)
     try {
       const { startInvitation } = await import("@/engine/templates/start");
       const made = await startProject(startInvitation(word("template") as TemplateId, [word("name1"), word("name2")], [word("family1"), word("family2")]));
-      if (!made.ok) return setState("failed");
-      startProgress();
+      if (!made.ok) {
+        stopProgress();
+        return setState("failed");
+      }
       router.push(editUrl("invitation", made.id));
     } catch (problem) {
       console.error("The invitation wasn't made:", problem);
+      stopProgress();
       setState("failed");
     }
   };

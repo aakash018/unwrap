@@ -21,7 +21,7 @@ import Cover from "./Cover";
 import Icon from "./Icon";
 import NewGift from "./NewGift";
 import Publish from "./Publish";
-import { PRIMARY, SECONDARY } from "./styles";
+import { PICTURE, PRIMARY, SECONDARY } from "./styles";
 import { statusOf, type Opens } from "./YoursMenu";
 
 // "Soni's birthday", "Your anniversary with Prabin", "The day we met"
@@ -135,7 +135,7 @@ export default function TodayDay({ day, name, gift, onForget }: Props) {
   return (
     <li className="group relative border-b border-line px-2 pt-2 pb-5">
       <div className="flex gap-4">
-        <div aria-hidden className="w-[68px] shrink-0 -rotate-2 self-start overflow-hidden rounded-lg shadow-[0_14px_26px_-14px_rgba(0,0,0,0.55)] transition-transform duration-300 group-hover:rotate-0">
+        <div aria-hidden className={`w-[68px] shrink-0 -rotate-2 self-start ${PICTURE} transition-transform duration-300 group-hover:rotate-0`}>
           {gift ? <Cover of={gift.theme} sizes="68px" background={gift.background} label={gift.title} /> : <Cover of={readyMade} sizes="68px" />}
         </div>
         <div className="min-w-0 flex-1 pt-0.5">

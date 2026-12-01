@@ -22,7 +22,7 @@ import StatusMark, { type Tone } from "@/components/StatusMark";
 import Banner from "@/components/home/Banner";
 import Cover from "@/components/home/Cover";
 import Replies from "@/components/home/Replies";
-import { CARD, HEADING } from "@/components/home/styles";
+import { CARD, HEADING, PICTURE } from "@/components/home/styles";
 import { fromToday, longDate, today } from "@/lib/dates";
 import type { Details } from "@/lib/project-details";
 import { templateName, themeName } from "@/lib/projects";
@@ -129,7 +129,7 @@ export default function DetailsPage({ details }: { details: Details }) {
         <div className="mt-8 grid gap-6 sm:mt-12 lg:grid-cols-[320px_minmax(0,1fr)]">
           {/* the cover and the facts */}
           <aside className={`${CARD} self-start p-5 sm:p-6`}>
-            <div className="mx-auto w-36 overflow-hidden rounded-lg shadow-[0_16px_32px_-18px_rgba(0,0,0,0.55)] lg:w-full lg:max-w-[180px]">
+            <div className={`mx-auto w-36 ${PICTURE} lg:w-full lg:max-w-[180px]`}>
               <Cover of={d.design} sizes="200px" background={d.background} label={d.title} />
             </div>
             <dl className="mt-6 divide-y divide-line">

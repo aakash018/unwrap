@@ -10,12 +10,13 @@ import { createColumnHelper } from "@tanstack/react-table";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import DataTable from "@/components/DataTable";
+import { startProgress } from "@/components/PageProgress";
 import { daysBetween, fromToday, today } from "@/lib/dates";
 import { detailsUrl, templateName, themeName, type Gift, type Invitation } from "@/lib/projects";
 import Cover from "./Cover";
 import StatusMark from "../StatusMark";
 import YoursMenu, { statusOf, type Opens } from "./YoursMenu";
-import { CARD, HEADING } from "./styles";
+import { CARD, CARD_PAD, HEADING, PICTURE_SMALL } from "./styles";
 
 type One = (Gift | Invitation) & Opens;
 const TABS = [
@@ -41,7 +42,7 @@ const COLUMNS = [
     header: "Name",
     cell: ({ row: { original: one } }) => (
       <span className="flex min-w-0 items-center gap-3.5">
-        <span className="w-9 shrink-0 overflow-hidden rounded-md shadow-[0_4px_10px_-4px_rgba(0,0,0,0.35)]">
+        <span className={`w-9 shrink-0 ${PICTURE_SMALL}`}>
           <Cover of={one.kind === "gift" ? one.theme : one.template} sizes="36px" background={one.kind === "gift" ? one.background : undefined} />
         </span>
         <span className="min-w-0">
@@ -90,7 +91,7 @@ export default function Yours({ cards }: { cards: One[] }) {
   const shown = useMemo(() => (tab === "all" ? cards : cards.filter((one) => one.kind === tab)), [cards, tab]);
 
   return (
-    <section aria-label="Yours" className={`${CARD} px-5 pt-5 pb-4 sm:px-6`}>
+    <section aria-label="Yours" className={`${CARD} ${CARD_PAD}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className={HEADING}>
           Yours {cards.length > 0 && <span className="ml-1 font-medium text-soft">{cards.length}</span>}
@@ -116,7 +117,10 @@ export default function Yours({ cards }: { cards: One[] }) {
           data={shown}
           columns={COLUMNS}
           getRowId={(one) => one.id}
-          onRowClick={(one) => router.push(detailsUrl(one.kind, one.id))}
+          onRowClick={(one) => {
+            startProgress(); // (the line at the top: code moves here, not a link)
+            router.push(detailsUrl(one.kind, one.id));
+          }}
           initialSort={[{ id: "edited", desc: true }]}
           pageSize={8}
           empty="What you make shows up here."

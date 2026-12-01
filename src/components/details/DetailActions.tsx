@@ -10,6 +10,7 @@ import { removeProject } from "@/app/projects/actions";
 import Icon from "@/components/home/Icon";
 import Menu, { MENU_ITEM } from "@/components/home/Menu";
 import Publish from "@/components/home/Publish";
+import { startProgress } from "@/components/PageProgress";
 import { ON_DARK, ON_DARK_MAIN } from "@/components/home/styles";
 import { editUrl, previewUrl, shareUrl, type Kind, type Status } from "@/lib/projects";
 
@@ -31,6 +32,7 @@ export default function DetailActions({ kind, id, title, slug, changed, status, 
     if (!window.confirm(`Delete "${title}"?${live} This can't be undone.`)) return;
     const done = await removeProject(id).catch(() => ({ ok: false, problem: "That didn't work. Check your connection." }) as const);
     if (!done.ok) return window.alert(done.problem);
+    startProgress();
     router.push("/home");
   };
 

@@ -1,53 +1,27 @@
 // The special days you've asked to remember, the next first, in a card in
 // Home's side column: a small calendar date, whose, which day, how soon.
-// "Add" opens a small box (a name, what kind, the date). Each can be
+// "Add" opens a small box (AddDay.tsx: a name, what kind, the date). Each can be
 // forgotten again (its × shows on hover). A day that is today comes first, with
 // a button to make a gift for it, then to send it (TodayDay.tsx; `gifts`: the
 // gift for each of today's days, by the day's id). (lib/special-days.ts)
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, type FormEvent } from "react";
-import { forgetDay, rememberDay } from "@/app/projects/special-days";
+import { forgetDay } from "@/app/projects/special-days";
 import { longDate } from "@/lib/dates";
 import type { Gift } from "@/lib/projects";
 import type { SpecialDay } from "@/lib/special-days";
-import Dialog from "./Dialog";
+import AddDay, { KIND_NAMES } from "./AddDay";
 import Icon from "./Icon";
-import { HEADING, INPUT, PRIMARY, SECONDARY } from "./styles";
+import { CARD_PAD, HEADING, SECONDARY } from "./styles";
 import TodayDay from "./TodayDay";
 import type { Opens } from "./YoursMenu";
-
-const KIND_NAMES = { birthday: "Birthday", anniversary: "Anniversary", day: "Special day" };
 
 const MONTH = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" });
 const soon = (days: number) => (days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`);
 
 export default function ComingUp({ days, name, gifts }: { days: SpecialDay[]; name: string; gifts: Record<string, Gift & Opens> }) {
   const router = useRouter();
-  const box = useRef<HTMLDialogElement>(null);
-  const [kind, setKind] = useState<"birthday" | "anniversary" | "day">("birthday");
-  const [problem, setProblem] = useState("");
-  const [saving, setSaving] = useState(false);
-
-  const add = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const formElement = event.currentTarget; // (kept: the event is gone after the wait)
-    const form = new FormData(formElement);
-    setSaving(true);
-    const done = await rememberDay({
-      person: String(form.get("person") ?? ""),
-      kind,
-      label: String(form.get("label") ?? ""),
-      date: String(form.get("date") ?? ""),
-    }).catch(() => ({ ok: false, problem: "That didn't work. Check your connection." }) as const);
-    setSaving(false);
-    if (!done.ok) return setProblem(done.problem);
-    setProblem("");
-    formElement.reset();
-    box.current?.close();
-    router.refresh();
-  };
 
   const forget = async (day: SpecialDay) => {
     if (!window.confirm(`Stop remembering ${day.person}'s ${KIND_NAMES[day.kind].toLowerCase()}?`)) return;
@@ -56,15 +30,15 @@ export default function ComingUp({ days, name, gifts }: { days: SpecialDay[]; na
   };
 
   return (
-    <section aria-label="Coming up" className="px-5 pt-5 pb-3">
+    <section aria-label="Coming up" className={`${CARD_PAD} pb-3 sm:pb-4`}>
       <div className="flex items-center justify-between gap-2">
         <h2 className={HEADING}>Coming up</h2>
-        <button type="button" onClick={() => box.current?.showModal()} className={`${SECONDARY} h-8 gap-1.5 px-2.5 text-[13px]`}>
+        <AddDay className={`${SECONDARY} h-8 gap-1.5 px-2.5 text-[13px]`}>
           <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden>
             <path d="M7 2v10M2 7h10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
           </svg>
           Add
-        </button>
+        </AddDay>
       </div>
 
       {days.length ? (
@@ -102,50 +76,6 @@ export default function ComingUp({ days, name, gifts }: { days: SpecialDay[]; na
         <p className="mt-2 pb-2 text-sm leading-relaxed text-soft">Add birthdays and anniversaries, and they&apos;ll show up here before they come round.</p>
       )}
 
-      <Dialog ref={box} title="Add a special day">
-        <form onSubmit={add} className="flex flex-col gap-5 p-6">
-          <fieldset className="flex gap-2">
-            <legend className="mb-2 text-sm text-soft">What is it?</legend>
-            {(["birthday", "anniversary", "day"] as const).map((one) => (
-              <button
-                key={one}
-                type="button"
-                onClick={() => setKind(one)}
-                aria-pressed={kind === one}
-                className={`h-9 cursor-pointer rounded-lg border px-4 text-sm ${kind === one ? "border-ink bg-ink text-white" : "border-line hover:bg-hover"}`}
-              >
-                {KIND_NAMES[one]}
-              </button>
-            ))}
-          </fieldset>
-          <div className="grid grid-cols-2 gap-3">
-            <label>
-              <span className="mb-2 block text-sm text-soft">{kind === "anniversary" ? "With" : "Whose"}</span>
-              <input name="person" required maxLength={60} autoComplete="off" placeholder="Soni" className={INPUT} />
-            </label>
-            <label>
-              <span className="mb-2 block text-sm text-soft">{kind === "birthday" ? "Birthday" : kind === "anniversary" ? "The day it began" : "Date"}</span>
-              <input name="date" type="date" required className={INPUT} />
-            </label>
-          </div>
-          {kind === "day" && (
-            <label>
-              <span className="mb-2 block text-sm text-soft">What&apos;s the day?</span>
-              <input name="label" maxLength={60} autoComplete="off" placeholder="The day we met" className={INPUT} />
-            </label>
-          )}
-          <div className="flex items-center justify-end gap-4">
-            {problem && (
-              <p role="alert" className="text-sm text-wine">
-                {problem}
-              </p>
-            )}
-            <button type="submit" disabled={saving} className={PRIMARY}>
-              {saving ? "Saving…" : "Remember it"}
-            </button>
-          </div>
-        </form>
-      </Dialog>
     </section>
   );
 }

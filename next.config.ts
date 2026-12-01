@@ -25,6 +25,8 @@ const nextConfig: NextConfig = {
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
   // A draft is saved whole, photos and all (lib/project-store.ts: MOST_BYTES)
   experimental: { serverActions: { bodySizeLimit: "10mb" } },
+  // the signed-in person's Google photo, in the corner of Home (lib/user.ts)
+  images: { remotePatterns: [{ protocol: "https", hostname: "*.googleusercontent.com" }] },
   // Tailwind CSS, compiled by Turbopack
   turbopack: {
     root: import.meta.dirname, // this folder (not a package-lock.json further up)

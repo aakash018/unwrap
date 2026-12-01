@@ -10,6 +10,7 @@
 // two buttons at the top.)
 
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import Banner from "@/components/home/Banner";
 import ComingUp from "@/components/home/ComingUp";
 import Mood, { type MoodOf } from "@/components/home/Mood";
@@ -117,10 +118,15 @@ export default async function HomePage() {
         <div className={`${BELOW_BAND} flex flex-wrap items-start gap-6`}>
           <div className="flex min-w-0 flex-[999_1_600px] flex-col gap-6">
             <MoveDrafts owner={user.id} />
-            <Mood mood={mood} name={name} />
-            <Yours cards={cards} />
+            {/* (settle-in: the cards rise into place one after another, globals.css) */}
+            <div className="settle-in" style={{ "--i": 0 } as CSSProperties}>
+              <Mood mood={mood} name={name} />
+            </div>
+            <div className="settle-in" style={{ "--i": 2 } as CSSProperties}>
+              <Yours cards={cards} />
+            </div>
           </div>
-          <aside className={`${CARD} min-w-0 flex-[1_1_300px]`}>
+          <aside className={`${CARD} settle-in min-w-0 flex-[1_1_300px]`} style={{ "--i": 1 } as CSSProperties}>
             <ComingUp days={days} name={name} gifts={giftsForToday(days, cards, now)} />
           </aside>
         </div>

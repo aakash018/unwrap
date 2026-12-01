@@ -2,9 +2,14 @@
 //
 // It starts by itself when a link to another page here is clicked, or when a
 // form marked data-progress is sent (signing in or out). Code that moves to
-// another page itself (router.push) calls startProgress() first. It finishes
-// when the new page is on the screen. Quick pages never show it: it waits a
-// moment before it appears.
+// another page itself (router.push) calls startProgress() first, right when
+// it's clicked, even if it has work to do before moving (stopProgress() if
+// that fails). It finishes when the new page is on the screen. Quick pages
+// never show it: it waits a moment before it appears.
+//
+// 3 px, dark; light gold over Home's plum band (globals.css: .page-progress),
+// where a dark line couldn't be seen (founder, 1 Dec 2026: "way too small to
+// notice", and rows in Yours didn't start it at all).
 "use client";
 
 import { usePathname } from "next/navigation";
@@ -16,11 +21,16 @@ const CREEP = [0.5, 0.64, 0.74, 0.81, 0.86, 0.9, 0.92]; // after a quick first s
 
 type State = "idle" | "waiting" | "loading" | "done";
 
-const listeners = new Set<() => void>();
+const listeners = new Set<{ start: () => void; stop: () => void }>();
 
 /** Show the line now: we're going to another page. */
 export function startProgress() {
-  listeners.forEach((start) => start());
+  listeners.forEach((line) => line.start());
+}
+
+/** Take the line away: we're not going after all (it didn't work). */
+export function stopProgress() {
+  listeners.forEach((line) => line.stop());
 }
 
 // a click that will open another page here, in this tab
@@ -58,6 +68,10 @@ function lineOf(setState: (state: State) => void, setWidth: (width: number) => v
       });
       later(GIVE_UP, () => go("idle"));
     },
+    stop() {
+      clear();
+      go("idle");
+    },
     // the new page is here: fill the line, then let it fade
     arrived() {
       if (state === "idle") return;
@@ -77,13 +91,13 @@ export default function PageProgress() {
   const [line] = useState(() => lineOf(setState, setWidth));
 
   useEffect(() => {
-    listeners.add(line.start);
+    listeners.add(line);
     const onClick = (event: MouseEvent) => leavesForPage(event) && line.start();
     const onSubmit = (event: SubmitEvent) => (event.target as Element).hasAttribute("data-progress") && line.start();
     document.addEventListener("click", onClick, true); // (first: Next.js's links stop the click)
     document.addEventListener("submit", onSubmit);
     return () => {
-      listeners.delete(line.start);
+      listeners.delete(line);
       document.removeEventListener("click", onClick, true);
       document.removeEventListener("submit", onSubmit);
       line.clear();
@@ -94,9 +108,9 @@ export default function PageProgress() {
 
   if (state === "idle" || state === "waiting") return null;
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-[200] h-[2px]">
+    <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-[200] h-[3px]">
       <div
-        className="h-full origin-left bg-ink"
+        className="page-progress h-full origin-left bg-ink"
         style={{
           transform: `scaleX(${width})`,
           opacity: state === "done" ? 0 : 1,

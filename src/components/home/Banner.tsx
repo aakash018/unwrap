@@ -13,7 +13,7 @@ import { COVERS } from "@/covers";
 export default function Banner({ phone = "h-[340px]", desktop = "sm:h-[368px]" }: { phone?: string; desktop?: string }) {
   const lanterns = COVERS["hindu-wedding"];
   return (
-    <div aria-hidden className={`pointer-events-none absolute inset-x-0 top-0 -z-10 overflow-hidden bg-[#2a1b2c] ${desktop} ${phone}`}>
+    <div aria-hidden data-band className={`pointer-events-none absolute inset-x-0 top-0 -z-10 overflow-hidden bg-[#2a1b2c] ${desktop} ${phone}`}>
       {lanterns && <Image src={lanterns} alt="" fill priority sizes="100vw" className="scale-105 object-cover object-[center_2%] opacity-60 mix-blend-screen blur-[3px]" />}
       <svg className="absolute inset-0 size-full opacity-[0.16] mix-blend-soft-light">
         <filter id="banner-grain">

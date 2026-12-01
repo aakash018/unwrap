@@ -8,8 +8,9 @@ Read `README.md` for setup and the folder map.
   little gift box pops in, its
   lid flies off, the letters leap out one at a time, last first (p … u), each
   landing in its place, then the box shrinks away and कोसेली settles in (`.logo-intro` in
-  app/(site)/globals.css; `data-logo-seen`, set by the site layout after it plays, stops replays
-  between pages; still with reduced
+  app/(site)/globals.css; `data-logo-seen`, set by the site layout when कोसेली's animation ends
+  (not a timer: Home's logo arrives late, after Supabase, and a 3.2 s timer
+  cut कोसेली off on phones, 1 Dec 2026), stops replays between pages; still with reduced
   motion; a looping glint and a looping lid were tried and not liked);
   page titles end
   "· Unwrap कोसेली"; in plain ASCII, "Unwrap Koseli".
@@ -105,7 +106,11 @@ Read `README.md` for setup and the folder map.
   the site's and the editor's layouts; founder, 26 Nov 2026). It starts when a
   link to another page here is clicked (caught first, as Next.js's links stop
   the click), when a form marked `data-progress` is sent (signing in and out),
-  or when code calls `startProgress()` before `router.push`. It shows only after
+  or when code calls `startProgress()` before `router.push` (right at the
+  click, even when there's work first, like making a new draft;
+  `stopProgress()` if it fails; rows in Yours call it too). 3 px; dark, light
+  gold over Home's plum band (`body:has([data-band]) .page-progress` in the
+  site's globals.css; founder, 1 Dec 2026: "way too small to notice"). It shows only after
   150 ms, creeps towards 92%, and fills and fades when the new page is there.
   Most moves cross between the site and the editor, which reload the whole
   page: the line stays on the old one until the new one has loaded.
@@ -314,7 +319,19 @@ Read `README.md` for setup and the folder map.
   else one sent this week and not opened ("Sent · not opened yet"), else a
   special day within 30 days ("Soni's birthday is in 9 days" → the right
   ready-made, name filled in), else "Who deserves a little
-  surprise?" with three ready-made covers. A special day that is today sits at the
+  surprise?": every ready-made gift's cover in one row (two a row on a phone)
+  is a button that opens New gift with it chosen, and under them "Remember a
+  birthday or anniversary" (`AddDay.tsx`, also Coming up's "+ Add"); no
+  buttons of its own (founder, 1 Dec 2026: they repeated the band's).
+  Premium touches (1 Dec 2026): your Google photo in the corner
+  (`home/Avatar.tsx`, from Supabase's avatar_url, only from
+  *.googleusercontent.com, next.config's images; your initial if none), one
+  card padding (`CARD_PAD`) and two picture shadows (`PICTURE`,
+  `PICTURE_SMALL`) in home/styles.ts, buttons give a little when pressed,
+  titles break into balanced lines, numbers with quiet words ("48 · 5 today",
+  "20 veg · 11 non-veg"), Home's cards settle in one after another
+  (`.settle-in`, `--i`, in the site's globals.css), and dialogs fade and grow
+  in with the page behind blurred (`OPENING` in Dialog.tsx). A special day that is today sits at the
   top of Coming up as its own row (`home/TodayDay.tsx`, 30 Nov 2026): the
   cover of the ready-made that fits it (`READY_MADE_FOR` in lib/projects.ts,
   also used by Mood), "Today", whose day, and a full-width "Make a gift for

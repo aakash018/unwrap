@@ -8,8 +8,9 @@
 // far it is from the box), then the box takes a bow and shrinks away while
 // कोसेली writes itself in from left to right. The steps
 // are CSS (`.logo-intro` in app/(site)/globals.css). A small script in the
-// site's layout marks <html data-logo-seen> once it has played, so moving
-// between pages inside the app doesn't replay it.
+// site's layout marks <html data-logo-seen> once कोसेली has finished (its
+// animation's end, not a timer: the logo can arrive late), so moving between
+// pages inside the app doesn't replay it.
 
 import type { CSSProperties } from "react";
 

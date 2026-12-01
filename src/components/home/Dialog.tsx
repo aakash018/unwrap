@@ -10,6 +10,16 @@ import type { ReactNode, RefObject } from "react";
 import Icon from "./Icon";
 import { ROUND, SECONDARY } from "./styles";
 
+// Opening: it fades in and grows from 98%, and the page behind dims and blurs
+// a little; closing, the same backwards (founder, 1 Dec 2026: it used to snap
+// open). `starting:` is how it looks the moment it opens; transition-discrete
+// lets it stay on screen while it fades out.
+const OPENING = [
+  "scale-[0.98] opacity-0 transition-[opacity,scale,display,overlay] transition-discrete duration-200 ease-out open:scale-100 open:opacity-100 starting:open:scale-[0.98] starting:open:opacity-0",
+  "backdrop:bg-ink/40 backdrop:opacity-0 backdrop:backdrop-blur-[3px] backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete backdrop:duration-200 open:backdrop:opacity-100 starting:open:backdrop:opacity-0",
+  "motion-reduce:transition-none motion-reduce:backdrop:transition-none",
+].join(" ");
+
 type Props = { ref: RefObject<HTMLDialogElement | null>; title: string; note?: string; wide?: boolean; children: ReactNode };
 
 export default function Dialog({ ref, title, note, wide, children }: Props) {
@@ -19,7 +29,7 @@ export default function Dialog({ ref, title, note, wide, children }: Props) {
       ref={ref}
       aria-label={title}
       onClick={(event) => event.target === ref.current && close()} // pressed beside it
-      className={`m-auto ${wide ? "w-[min(44rem,calc(100vw-2rem))]" : "w-[min(37.5rem,calc(100vw-2rem))]"} overflow-y-auto overscroll-contain rounded-xl bg-cream p-0 text-ink shadow-[0_24px_60px_-20px_rgba(23,24,26,0.45)] backdrop:bg-ink/40`}
+      className={`m-auto ${wide ? "w-[min(44rem,calc(100vw-2rem))]" : "w-[min(37.5rem,calc(100vw-2rem))]"} overflow-y-auto overscroll-contain rounded-xl bg-cream p-0 text-ink shadow-[0_24px_60px_-20px_rgba(23,24,26,0.45)] ${OPENING}`}
     >
       <div className="flex justify-between gap-4 pt-6 pr-5 pl-6 sm:pl-7">
         <div>

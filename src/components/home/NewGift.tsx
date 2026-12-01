@@ -8,7 +8,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { startProgress } from "@/components/PageProgress";
+import { startProgress, stopProgress } from "@/components/PageProgress";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { COVERS } from "@/covers";
 import type { ReadyMadeId, ThemeId } from "@/engine/page/types";
@@ -49,16 +49,20 @@ export default function NewGift({ name, children, className, preset }: Props) {
     const toName = word("to");
     const [from, choice] = word("start").split(":"); // "ready:love-sky" or "theme:love"
     setState("starting");
+    startProgress(); // (now, not once it's made: making it takes a moment)
     try {
       const { startGift } = await import("@/engine/templates/start");
       const names = { toName, fromName: word("from") };
       const gift = from === "ready" ? startGift({ readyMadeId: choice as ReadyMadeId, ...names }) : startGift({ theme: choice as ThemeId, ...names });
       const made = await startProject(gift);
-      if (!made.ok) return setState("failed");
-      startProgress();
+      if (!made.ok) {
+        stopProgress();
+        return setState("failed");
+      }
       router.push(editUrl("gift", made.id));
     } catch (problem) {
       console.error("The gift wasn't made:", problem);
+      stopProgress();
       setState("failed");
     }
   };

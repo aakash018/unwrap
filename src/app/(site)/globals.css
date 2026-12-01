@@ -31,8 +31,8 @@ body {
    in its place with a little squash; when the last one is out the box
    takes a little bow and shrinks away while कोसेली writes itself in from
    left to right. Not again when moving between pages
-   inside the app (the site layout's script marks <html data-logo-seen> once
-   it has played). Never with reduced motion. */
+   inside the app (the site layout's script marks <html data-logo-seen> when
+   कोसेली's animation, logo-write, ends). Never with reduced motion. */
 @keyframes logo-box-in {
   from { opacity: 0; transform: translateY(4px) scale(0.5); }
 }
@@ -91,4 +91,34 @@ body {
   .logo-intro * {
     animation: none !important;
   }
+}
+
+/* The line at the top while a page loads (components/PageProgress.tsx): dark,
+   but light gold while Home's plum band (components/home/Banner.tsx,
+   data-band) is behind it, where a dark line couldn't be seen. */
+body:has([data-band]:not([data-band="phone"])) .page-progress {
+  background: #f3d79c;
+  box-shadow: 0 0 0 0.5px rgba(42, 27, 44, 0.25);
+}
+/* …and over the login page's night picture where it's across the top (phones
+   and tablets; on a computer it's the left half, the right half white) */
+@media (max-width: 1023.98px) {
+  body:has([data-band="phone"]) .page-progress {
+    background: #f3d79c;
+    box-shadow: 0 0 0 0.5px rgba(42, 27, 44, 0.25);
+  }
+}
+
+/* Cards settle in once when a page opens (founder, 1 Dec 2026, to feel more
+   finished): each rises 6 px and fades in, one after another (`--i`: its
+   place, 0 first). Only transform and opacity, so it stays smooth on phones
+   while the page is still busy. Never with reduced motion. */
+@keyframes settle-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+.settle-in {
+  animation: settle-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 70ms) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .settle-in { animation: none; }
 }

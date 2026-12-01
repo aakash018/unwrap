@@ -38,7 +38,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
   return (
     <main className="grid min-h-dvh grid-rows-[38dvh_1fr] lg:grid-cols-[1.15fr_1fr] lg:grid-rows-1">
-      <div className="relative overflow-hidden bg-[#14123a]">
+      {/* (data-band="phone": the loading line is gold over it where it's the top of the page, globals.css) */}
+      <div data-band="phone" className="relative overflow-hidden bg-[#14123a]">
         <Image
           src={treeAtNight}
           alt=""

@@ -14,17 +14,17 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import type { ReadyMadeId, TemplateId, ThemeId } from "@/engine/page/types";
 import { fromToday, longDate, today } from "@/lib/dates";
-import { detailsUrl, editUrl, READY_MADE_FOR, repliesUrl, shareUrl, type Gift, type Invitation } from "@/lib/projects";
+import { detailsUrl, editUrl, READY_MADE, READY_MADE_FOR, repliesUrl, shareUrl, type Gift, type Invitation } from "@/lib/projects";
 import type { SpecialDay } from "@/lib/special-days";
 import StatusMark from "../StatusMark";
 import Cover from "./Cover";
 import NewGift from "./NewGift";
-import NewInvitation from "./NewInvitation";
 import type { Opens } from "./YoursMenu";
-import { CARD, CARD_TITLE, PRIMARY, SECONDARY } from "./styles";
+import AddDay from "./AddDay";
+import { CARD, CARD_PAD, CARD_TITLE, PICTURE, PRIMARY, SECONDARY } from "./styles";
 
 export type MoodOf =
   | { kind: "wedding"; one: Invitation & Opens }
@@ -40,6 +40,9 @@ const ago = (iso: string) => {
   return words.charAt(0).toUpperCase() + words.slice(1);
 };
 const times = (count: number) => `${count} ${count === 1 ? "time" : "times"}`;
+
+// a quiet word after a number: 20 veg, 5 today
+const Unit = ({ children }: { children: ReactNode }) => <span className="text-[14px] font-medium tracking-normal text-soft">{children}</span>;
 
 function CopyLink({ kind, slug }: { kind: "gift" | "invitation"; slug: string }) {
   const [copied, setCopied] = useState(false);
@@ -63,19 +66,21 @@ function CopyLink({ kind, slug }: { kind: "gift" | "invitation"; slug: string })
 
 type Art = { of: TemplateId | ThemeId | ReadyMadeId; background?: string; label?: string };
 
-// The card: the cover (or covers) on the left, the words on the right.
-function Hero({ art, status, title, words, numbers, actions, covers }: { art: Art; status: ReactNode; title: string; words: ReactNode; numbers?: [string, string][]; actions: ReactNode; covers?: ReactNode }) {
+// The card: the cover on the left (`art`; none: the words take the whole
+// card), then a status line, the title, a sentence, a row of numbers or
+// anything else (`below`), the buttons.
+function Hero({ art, status, title, words, numbers, below, actions }: { art?: Art; status: ReactNode; title: string; words: ReactNode; numbers?: [string, ReactNode][]; below?: ReactNode; actions: ReactNode }) {
   return (
-    <section aria-label={title} className={`${CARD} flex flex-col gap-6 p-5 sm:flex-row sm:gap-7 sm:p-6`}>
-      {covers ?? (
-        <div aria-hidden className="w-28 shrink-0 self-start overflow-hidden rounded-lg shadow-[0_16px_30px_-16px_rgba(0,0,0,0.5)] sm:w-[150px]">
+    <section aria-label={title} className={`${CARD} ${CARD_PAD} flex flex-col gap-6 sm:flex-row sm:gap-7`}>
+      {art && (
+        <div aria-hidden className={`w-28 shrink-0 self-start ${PICTURE} sm:w-[150px]`}>
           <Cover of={art.of} sizes="150px" background={art.background} label={art.label} />
         </div>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
         {status}
         <h2 className={`mt-2.5 ${CARD_TITLE}`}>{title}</h2>
-        <div className="mt-1.5 max-w-[52ch] text-[15px] leading-relaxed text-soft">{words}</div>
+        <div className="mt-1.5 max-w-[52ch] text-[15px] leading-relaxed text-pretty text-soft">{words}</div>
         {numbers && (
           // (a plain row, hairlines between: no box around it, founder 30 Nov 2026)
           <dl className="mt-5 flex divide-x divide-line">
@@ -87,6 +92,7 @@ function Hero({ art, status, title, words, numbers, actions, covers }: { art: Ar
             ))}
           </dl>
         )}
+        {below}
         <div className="mt-auto flex flex-wrap gap-2.5 pt-5">{actions}</div>
       </div>
     </section>
@@ -132,9 +138,20 @@ export default function Mood({ mood, name }: { mood: MoodOf; name: string }) {
               : "Nobody has opened it yet. Send the link to your guests."
         }
         numbers={[
-          ["Opens", String(one.opens)],
-          ["Coming", String(replies.people)],
-          ["Veg · non-veg", `${replies.veg} · ${replies.nonVeg}`],
+          [
+            "Opens",
+            <>
+              {one.opens}
+              {one.openedToday > 0 && <Unit> · {one.openedToday} today</Unit>}
+            </>,
+          ],
+          ["Coming", <>{replies.people}</>],
+          [
+            "Meals",
+            <>
+              {replies.veg} <Unit>veg</Unit> · {replies.nonVeg} <Unit>non-veg</Unit>
+            </>,
+          ],
         ]}
         actions={
           <>
@@ -210,26 +227,34 @@ export default function Mood({ mood, name }: { mood: MoodOf; name: string }) {
     );
   }
 
+  // Nothing out (founder, 1 Dec 2026: its buttons repeated "New gift" and
+  // "Wedding invitation" just above): the three ready-made gifts are the
+  // buttons, each opening New gift with it chosen, and one quiet way to
+  // remember a day, which brings Home back to life before it comes round.
   return (
     <Hero
-      art={{ of: "love-sky" }}
       status={<StatusMark tone="quiet">Nothing out right now</StatusMark>}
       title="Who deserves a little surprise?"
-      words="Start from a ready-made gift and make it yours in about ten minutes. They keep it forever."
+      words="Pick one to start. Make it yours in about ten minutes, and they keep it forever."
       actions={
-        <>
-          <NewGift name={name} className={PRIMARY}>
-            Make a gift
-          </NewGift>
-          <NewInvitation className={SECONDARY}>Wedding invitation</NewInvitation>
-        </>
+        <AddDay className="group inline-flex cursor-pointer items-center gap-1.5 text-[14px] font-medium text-wine hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-wine">
+          Remember a birthday or anniversary
+          <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+            →
+          </span>
+        </AddDay>
       }
-      covers={
-        <div aria-hidden className="grid w-full max-w-[330px] shrink-0 grid-cols-3 gap-2.5 self-center">
-          {(["birthday-garden", "love-sky", "anniversary-lake"] as const).map((of) => (
-            <div key={of} className="overflow-hidden rounded-lg shadow-[0_12px_24px_-14px_rgba(0,0,0,0.45)]">
-              <Cover of={of} sizes="110px" />
-            </div>
+      below={
+        // (as many columns as there are ready-made gifts; two a row on a phone)
+        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-[repeat(var(--n),minmax(0,1fr))]" style={{ "--n": READY_MADE.length } as CSSProperties}>
+          {READY_MADE.map(({ id, name: title, note }) => (
+            <NewGift key={id} name={name} preset={{ start: `ready:${id}` }} className="group cursor-pointer rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-wine">
+              <span className={`block ${PICTURE} transition-transform duration-300 group-hover:-translate-y-1`}>
+                <Cover of={id} sizes="(min-width: 640px) 180px, 45vw" />
+              </span>
+              <span className="mt-3 block text-[14px] leading-snug font-medium">{title}</span>
+              <span className="mt-0.5 block text-[13px] text-soft">{note.split(".")[0]}</span>
+            </NewGift>
           ))}
         </div>
       }
