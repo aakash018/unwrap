@@ -34,19 +34,20 @@ Read `README.md` for setup and the folder map.
 - **Invitations and gifts are separate things** (founder, 25 Nov 2026:
   "templates and themes are different"). An **invitation** is made from a
   template (`garden-wedding`, `hindu-wedding`) and has only its chapters. A
-  **gift** is made by the sender on a theme (`love`, `marigold`, `birthday`,
-  `anniversary`, `plain`), with basics and surprises. Never mix them: an
+  **gift** is made by the sender on a theme (`love`, `birthday`,
+  `anniversary`, `sorry`, `plain`), with basics and surprises. Never mix them: an
   invitation has no theme and no surprises ("No, gifts only"); a gift has no
   template, chapters, guests or RSVP. Names and addresses: `lib/projects.ts`.
 - **Three ways to start a gift** (founder, 25 Nov 2026): a ready-made one
   (surprises and words in place, then changed freely), a theme, or plain.
   Ready-made gifts are in `engine/ready-made`; their names (and theme) for
   people in `engine/ready-made/names.js`, which Home reads through READY_MADE. Once started it's a gift like any other: which
-  one it came from isn't saved. "Template" stays the word for invitations. Three so
+  one it came from isn't saved. "Template" stays the word for invitations. Four so
   far: Love, "A sky for you"; Birthday, "A garden for you" (for anyone, not
-  only a partner); and Anniversary, "A lake for two" (a paper crane in the box:
-  cranes pair for life). Both are sweet and a little funny, with Nepali accents, and
-  easter eggs that lead to each other.
+  only a partner); Anniversary, "A lake for two" (a paper crane in the box:
+  cranes pair for life); and Sorry, "After the rain" (1 Dec 2026). The first
+  three are sweet and a little funny; Sorry is sincere, not a joke. All have
+  Nepali accents, and easter eggs that lead to each other.
 - **Easter eggs:** the Hidden message block (`blocks/secret`) is a tiny star;
   finding all of them on a page fires `unwrap:celebrate`, which ThemeLayer hands
   to the theme (`scene.celebrate`, else a few bursts). Love's own: the moon, and
@@ -261,7 +262,29 @@ Read `README.md` for setup and the folder map.
   Birthday (a party under the jacarandas) and Anniversary (lamps on Phewa Lake)
   have a top scene, a calm middle and an ending, each a real place at one time
   of day with its own colours (plum, lilac, teal). The founder picks the scene
-  from a few ideas (25 Nov 2026). Marigold is still the older, flat kind. If a
+  from a few ideas (25 Nov 2026). Sorry · माफ गर (1 Dec 2026, in Marigold's
+  place; `themes/sorry.js`): "the rain window", inside a Kathmandu house on a
+  monsoon evening. Light AND dark (founder, 1 Dec 2026: a dark night was "way
+  too dark", then a grey rainy sky "even worse", flat): the room is light, a
+  warm lime-washed wall lit by brass diyos with red clay at its foot; the dark
+  is outside, seen through a carved wooden window (beaded frame, lintel with
+  curled ends) onto blue rain over Patan's roofs, drops running down the
+  glass, fog at its foot, jasmine over its corner. On a computer the window
+  sits right of the opening words. The page ends at a second window where the
+  sun is back (gold sky, wet roofs, a faint rainbow), a steaming cup of chiya
+  and the paper boat on its sill. The world outside is two parallax layers,
+  seen only through panes cut out of the backdrop (cut with an opaque fill:
+  `destination-out` removes only as much as the fill's opacity), painted
+  where they'll be when their window is mid-screen (`shiftFor`). Easter eggs:
+  draw on the fogged glass and it wipes (it fogs again slowly), tap a diyo
+  and it flares, tap the jasmine and flowers fall, tap the boat and it rocks
+  and a heart rises; all hidden messages found and the rain stops, the fog
+  lifts, the window turns gold and sunlight falls across the wall. Its
+  ready-made is "After the rain"
+  (`ready-made/sorry.js`: a paper crane in the box, jasmine petals, what I
+  should have said, a sincere letter, a promise). Marigold was removed: a
+  gift saved on it shows as plain in its cream (`RETIRED` in themes/index.js,
+  used by page/saved.js). If a
   theme's text colours change, list the old ones in its `oldInks`. Light painted
   on a half-clear canvas goes dull when printed on paper: paint it afterwards,
   underneath (`destination-over`), as `afterglow` and `lowSun` do.
@@ -277,14 +300,17 @@ Read `README.md` for setup and the folder map.
   plum, two columns ("offsetting") and an artwork hero; gradient glows "look
   AI generated"; fonts stay Hanken Grotesk only): a band across the top of
   deep plum with the wedding's painted lanterns, softened, and a paper grain
-  (`home/Banner.tsx`), an edge-to-edge frosted glass bar on it with just the
+  (`home/Banner.tsx`; on Home it's short, `HOME_BAND`, and the cards start
+  below it on the off-white, 30 Nov 2026, "not professional": cards cut by
+  the band's edge, too many text sizes (now `PAGE_TITLE`, `CARD_TITLE`,
+  `HEADING` in home/styles.ts), the numbers boxed, two reds, and "Start
+  something new" repeating the buttons at the top, now gone), an edge-to-edge frosted glass bar on it with just the
   name and your initial (`home/GlassBar.tsx`), the greeting and Wedding
   invitation / New gift in white (`ON_DARK`, `ON_DARK_MAIN`), then white
   cards (`CARD`) on off-white (`bg-canvas`) rising over the band's edge: on
   the left what's happening (`Mood.tsx`: the cover, a coloured status line,
   the title, a sentence, 2–3 numbers in a boxed row, the buttons) and Yours
-  (`Yours.tsx`); on the right Coming up and Start something new
-  (`StartBanners.tsx`). The Replies page has the same band and bar. Which
+  (`Yours.tsx`); on the right Coming up. The Replies page has the same band and bar. Which
   card: a live wedding (pulsing Live; opens, coming, veg · non-veg, See
   replies), else a gift opened this week (sweet: "Soni opened your gift"),
   else one sent this week and not opened ("Sent · not opened yet"), else a
@@ -327,10 +353,12 @@ Read `README.md` for setup and the folder map.
   (app/projects/rsvp.ts) → `send_blessing`; hidden ones aren't listed.
 - **Not looking AI-made** (founder, 29 Nov 2026, after
   https://blog.interfacekit.io/what-makes-a-website-look-ai-generated): no
-  colour-glow gradients, no pills for labels (status is `components/StatusMark.tsx`:
+  colour-glow gradients, small corners (30 Nov 2026, "the border radius is
+  too much": 12 px cards and dialogs, 8 px buttons, fields and pictures; only
+  the avatar and dots are round, home/styles.ts), no pills for labels (status is `components/StatusMark.tsx`:
   a dot and words, one colour per meaning everywhere: live green, waiting
   amber, quiet grey; lighter shades on the band), no tiles of numbers, no
-  chart of nothing, fewer cards (Home's Coming up and Start share one), one
+  chart of nothing, fewer cards (Home's right column is one card, Coming up), one
   heading size (`HEADING` in home/styles.ts), shared components (DataTable,
   StatusMark), and loading screens (`home/LoadingPage.tsx`, `loading.tsx` on
   Home and the details pages).

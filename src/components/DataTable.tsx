@@ -124,7 +124,7 @@ export default function DataTable<T>({ data, columns, getRowId, onRowClick, init
       </div>
       {pageSize && rows.length > pageSize && (
         <div className="mt-4 flex justify-center">
-          <button type="button" onClick={() => setAll(!all)} className="cursor-pointer rounded-full px-4 py-2 text-[14px] font-medium text-soft transition-colors hover:bg-canvas hover:text-ink">
+          <button type="button" onClick={() => setAll(!all)} className="cursor-pointer rounded-lg px-4 py-2 text-[14px] font-medium text-soft transition-colors hover:bg-canvas hover:text-ink">
             {all ? "Show fewer" : `Show all ${rows.length}`}
           </button>
         </div>

@@ -51,8 +51,8 @@ export default function NewInvitation({ children, className }: { children?: Reac
               {TEMPLATES.map(({ id, name, note }, i) => (
                 <label key={id} className="group relative cursor-pointer">
                   <input type="radio" name="template" value={id} defaultChecked={i === 0} className="peer sr-only" />
-                  <span className="block h-full rounded-[14px] border border-line/80 bg-white p-1.5 transition-shadow peer-checked:border-ink peer-checked:shadow-[0_0_0_1px_var(--color-ink)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-wine">
-                    <span className="relative block h-28 overflow-hidden rounded-[9px] sm:h-[168px]">
+                  <span className="block h-full rounded-[10px] border border-line/80 bg-white p-1.5 transition-shadow peer-checked:border-ink peer-checked:shadow-[0_0_0_1px_var(--color-ink)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-wine">
+                    <span className="relative block h-28 overflow-hidden rounded-md sm:h-[168px]">
                       {COVERS[id] && (
                         <Image src={COVERS[id]} alt="" fill sizes="18rem" placeholder="blur" className="object-cover object-[center_62%] transition-transform duration-500 group-hover:scale-[1.03]" />
                       )}

@@ -7,11 +7,13 @@
 import Image from "next/image";
 import { COVERS } from "@/covers";
 
-// (`phone`: its height on a phone, when more sits on it there)
-export default function Banner({ phone = "h-[340px]" }: { phone?: string }) {
+// (`phone`, `desktop`: its height, as Tailwind classes. Home's is short: only the
+// bar and the greeting sit on it, the cards start below on the off-white;
+// founder, 30 Nov 2026: the cards cut by the band's edge looked unprofessional.)
+export default function Banner({ phone = "h-[340px]", desktop = "sm:h-[368px]" }: { phone?: string; desktop?: string }) {
   const lanterns = COVERS["hindu-wedding"];
   return (
-    <div aria-hidden className={`pointer-events-none absolute inset-x-0 top-0 -z-10 overflow-hidden bg-[#2a1b2c] sm:h-[368px] ${phone}`}>
+    <div aria-hidden className={`pointer-events-none absolute inset-x-0 top-0 -z-10 overflow-hidden bg-[#2a1b2c] ${desktop} ${phone}`}>
       {lanterns && <Image src={lanterns} alt="" fill priority sizes="100vw" className="scale-105 object-cover object-[center_2%] opacity-60 mix-blend-screen blur-[3px]" />}
       <svg className="absolute inset-0 size-full opacity-[0.16] mix-blend-soft-light">
         <filter id="banner-grain">

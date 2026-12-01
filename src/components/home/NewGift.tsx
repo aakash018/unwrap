@@ -19,7 +19,7 @@ import { INPUT, PRIMARY } from "./styles";
 
 // the card around a choice: a dark border once it's chosen
 const CHOICE =
-  "block h-full rounded-[14px] border border-line/80 bg-white p-1.5 transition-shadow peer-checked:border-ink peer-checked:shadow-[0_0_0_1px_var(--color-ink)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-wine";
+  "block h-full rounded-[10px] border border-line/80 bg-white p-1.5 transition-shadow peer-checked:border-ink peer-checked:shadow-[0_0_0_1px_var(--color-ink)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-wine";
 const LABEL = "mb-2 block text-[13px] font-medium";
 
 function Tick() {
@@ -84,12 +84,12 @@ export default function NewGift({ name, children, className, preset }: Props) {
 
             <fieldset className="mt-6">
               <legend className={LABEL}>Start from a ready-made gift</legend>
-              <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
                 {READY_MADE.map(({ id, name, note }, i) => (
                   <label key={id} className="group relative cursor-pointer">
                     <input type="radio" name="start" value={`ready:${id}`} defaultChecked={preset?.start ? preset.start === `ready:${id}` : i === 0} className="peer sr-only" />
                     <span className={CHOICE}>
-                      <span className="relative block h-24 overflow-hidden rounded-[9px] sm:h-32">
+                      <span className="relative block h-24 overflow-hidden rounded-md sm:h-32">
                         {COVERS[id] && <Image src={COVERS[id]} alt="" fill sizes="14rem" placeholder="blur" className="object-cover object-[center_40%] transition-transform duration-500 group-hover:scale-[1.03]" />}
                       </span>
                       <span className="block px-1.5 pt-2.5 pb-1.5 sm:px-2">
@@ -109,7 +109,7 @@ export default function NewGift({ name, children, className, preset }: Props) {
                 {THEMES.map(({ id, name }) => (
                   <label key={id} className="group relative cursor-pointer">
                     <input type="radio" name="start" value={`theme:${id}`} defaultChecked={preset?.start === `theme:${id}`} className="peer sr-only" />
-                    <span className={`${CHOICE} rounded-xl! p-1!`}>
+                    <span className={`${CHOICE} rounded-lg! p-1!`}>
                       <span className="relative block h-11 overflow-hidden rounded-lg bg-[#fbf7f0] ring-1 ring-ink/5 ring-inset sm:h-14">
                         {COVERS[id] && <Image src={COVERS[id]} alt="" fill sizes="8rem" className="object-cover object-[center_30%]" />}
                       </span>

@@ -35,7 +35,7 @@ export default function RememberDay({ person }: { person: string }) {
             type="button"
             onClick={() => setKind(one)}
             aria-pressed={kind === one}
-            className={`h-9 cursor-pointer rounded-full border px-3.5 text-sm capitalize ${kind === one ? "border-ink bg-ink text-white" : "border-line hover:bg-hover"}`}
+            className={`h-9 cursor-pointer rounded-lg border px-3.5 text-sm capitalize ${kind === one ? "border-ink bg-ink text-white" : "border-line hover:bg-hover"}`}
           >
             {one}
           </button>

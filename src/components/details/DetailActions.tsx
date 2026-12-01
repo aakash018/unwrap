@@ -62,7 +62,7 @@ export default function DetailActions({ kind, id, title, slug, changed, status, 
       <Link href={previewUrl(kind, id)} prefetch={false} target="_blank" className={ON_DARK}>
         Preview
       </Link>
-      <Menu label={`More for ${title}`} button={<Icon name="more" />} buttonClass="grid size-10 cursor-pointer place-items-center rounded-full border border-white/30 bg-white/10 text-white backdrop-blur-sm transition-colors hover:bg-white/20">
+      <Menu label={`More for ${title}`} button={<Icon name="more" />} buttonClass="grid size-10 cursor-pointer place-items-center rounded-lg border border-white/30 bg-white/10 text-white backdrop-blur-sm transition-colors hover:bg-white/20">
         {slug && (
           <button type="button" onClick={() => box.current?.showModal()} className={MENU_ITEM}>
             Share link

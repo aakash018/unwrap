@@ -78,9 +78,9 @@ export default function ComingUp({ days, name, gifts }: { days: SpecialDay[]; na
             .filter((day) => day.inDays > 0)
             .slice(0, 5)
             .map((day, i) => (
-              <li key={day.id} className={`group flex items-center gap-3 rounded-[10px] p-2 hover:bg-hover ${i === 0 && days[0].inDays === 0 ? "mt-3" : ""}`}>
-                <span aria-hidden className="flex h-[46px] w-11 shrink-0 flex-col items-center justify-center rounded-[10px] border border-line/80 bg-white">
-                  <span className="text-[11px] leading-none font-semibold text-[#a12a3b]">{MONTH.format(Date.parse(`${day.next}T00:00:00Z`))}</span>
+              <li key={day.id} className={`group flex items-center gap-3 rounded-lg p-2 hover:bg-hover ${i === 0 && days[0].inDays === 0 ? "mt-3" : ""}`}>
+                <span aria-hidden className="flex h-[46px] w-11 shrink-0 flex-col items-center justify-center rounded-lg border border-line/80 bg-white">
+                  <span className="text-[10px] leading-none font-semibold tracking-[0.06em] text-soft uppercase">{MONTH.format(Date.parse(`${day.next}T00:00:00Z`))}</span>
                   <span className="mt-[3px] text-[17px] leading-none font-semibold">{Number(day.next.slice(8))}</span>
                 </span>
                 <span className="min-w-0 flex-1">
@@ -112,7 +112,7 @@ export default function ComingUp({ days, name, gifts }: { days: SpecialDay[]; na
                 type="button"
                 onClick={() => setKind(one)}
                 aria-pressed={kind === one}
-                className={`h-9 cursor-pointer rounded-full border px-4 text-sm ${kind === one ? "border-ink bg-ink text-white" : "border-line hover:bg-hover"}`}
+                className={`h-9 cursor-pointer rounded-lg border px-4 text-sm ${kind === one ? "border-ink bg-ink text-white" : "border-line hover:bg-hover"}`}
               >
                 {KIND_NAMES[one]}
               </button>

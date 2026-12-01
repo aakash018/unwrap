@@ -24,7 +24,7 @@ import Cover from "./Cover";
 import NewGift from "./NewGift";
 import NewInvitation from "./NewInvitation";
 import type { Opens } from "./YoursMenu";
-import { CARD, PRIMARY, SECONDARY } from "./styles";
+import { CARD, CARD_TITLE, PRIMARY, SECONDARY } from "./styles";
 
 export type MoodOf =
   | { kind: "wedding"; one: Invitation & Opens }
@@ -68,20 +68,21 @@ function Hero({ art, status, title, words, numbers, actions, covers }: { art: Ar
   return (
     <section aria-label={title} className={`${CARD} flex flex-col gap-6 p-5 sm:flex-row sm:gap-7 sm:p-6`}>
       {covers ?? (
-        <div aria-hidden className="w-28 shrink-0 self-start overflow-hidden rounded-xl shadow-[0_16px_30px_-16px_rgba(0,0,0,0.5)] sm:w-[150px]">
+        <div aria-hidden className="w-28 shrink-0 self-start overflow-hidden rounded-lg shadow-[0_16px_30px_-16px_rgba(0,0,0,0.5)] sm:w-[150px]">
           <Cover of={art.of} sizes="150px" background={art.background} label={art.label} />
         </div>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
         {status}
-        <h2 className="mt-2.5 text-[26px] leading-tight font-semibold tracking-[-0.02em]">{title}</h2>
+        <h2 className={`mt-2.5 ${CARD_TITLE}`}>{title}</h2>
         <div className="mt-1.5 max-w-[52ch] text-[15px] leading-relaxed text-soft">{words}</div>
         {numbers && (
-          <dl className="mt-5 grid overflow-hidden rounded-[14px] border border-line" style={{ gridTemplateColumns: `repeat(${numbers.length}, minmax(0, 1fr))` }}>
-            {numbers.map(([label, value], i) => (
-              <div key={label} className={`px-4 py-3 ${i ? "border-l border-line" : ""}`}>
-                <dt className="text-xs text-soft">{label}</dt>
-                <dd className="mt-1 truncate text-[20px] leading-tight font-semibold tracking-[-0.01em]">{value}</dd>
+          // (a plain row, hairlines between: no box around it, founder 30 Nov 2026)
+          <dl className="mt-5 flex divide-x divide-line">
+            {numbers.map(([label, value]) => (
+              <div key={label} className="min-w-0 px-5 first:pl-0 last:pr-0">
+                <dt className="text-[13px] whitespace-nowrap text-soft">{label}</dt>
+                <dd className="mt-0.5 truncate text-[20px] leading-tight font-semibold tracking-[-0.01em] tabular-nums">{value}</dd>
               </div>
             ))}
           </dl>
@@ -95,7 +96,7 @@ function Hero({ art, status, title, words, numbers, actions, covers }: { art: Ar
 function Edit({ one }: { one: (Gift | Invitation) & Opens }) {
   return (
     <>
-      <Link href={editUrl(one.kind, one.id)} prefetch={false} className={SECONDARY}>
+      <Link href={editUrl(one.kind, one.id)} prefetch={false} className={`${SECONDARY} max-sm:hidden`}>
         Edit
       </Link>
       <Link href={detailsUrl(one.kind, one.id)} prefetch={false} className={SECONDARY}>
@@ -141,7 +142,8 @@ export default function Mood({ mood, name }: { mood: MoodOf; name: string }) {
             <Link href={repliesUrl(one.id)} prefetch={false} className={SECONDARY}>
               See replies
             </Link>
-            <Link href={editUrl("invitation", one.id)} prefetch={false} className={SECONDARY}>
+            {/* (the editor is for computers: not on a phone, where it made the buttons wrap) */}
+            <Link href={editUrl("invitation", one.id)} prefetch={false} className={`${SECONDARY} max-sm:hidden`}>
               Edit
             </Link>
           </>
@@ -225,7 +227,7 @@ export default function Mood({ mood, name }: { mood: MoodOf; name: string }) {
       covers={
         <div aria-hidden className="grid w-full max-w-[330px] shrink-0 grid-cols-3 gap-2.5 self-center">
           {(["birthday-garden", "love-sky", "anniversary-lake"] as const).map((of) => (
-            <div key={of} className="overflow-hidden rounded-xl shadow-[0_12px_24px_-14px_rgba(0,0,0,0.45)]">
+            <div key={of} className="overflow-hidden rounded-lg shadow-[0_12px_24px_-14px_rgba(0,0,0,0.45)]">
               <Cover of={of} sizes="110px" />
             </div>
           ))}

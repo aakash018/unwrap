@@ -1,11 +1,13 @@
 // /home: the signed-in home (Claude Design canvas "Unwrap dashboard", look 4;
 // founder, 29 Nov 2026). Used once in a while (a gift for an occasion, a
-// wedding once), so it isn't a wall of numbers. A band of soft painted
-// lanterns across the top (Banner.tsx; the glass bar on it is the layout's),
-// the greeting and the two ways to start in white, then white cards rising
-// over the band's edge: on the left what's happening (Mood.tsx) and yours; on
-// the right the special days coming up and "Start something new". On a phone
-// the right side goes under.
+// wedding once), so it isn't a wall of numbers. A short band of soft painted
+// lanterns across the top (Banner.tsx; the glass bar on it is the layout's)
+// with the greeting and the two ways to start in white; below it, on the
+// off-white, white cards: on the left what's happening (Mood.tsx) and yours;
+// on the right the special days coming up. On a phone the right side goes
+// under. (30 Nov 2026, to look more professional: the band ends above the
+// cards, fewer text sizes, and "Start something new" is gone: it repeated the
+// two buttons at the top.)
 
 import type { Metadata } from "next";
 import Banner from "@/components/home/Banner";
@@ -15,8 +17,7 @@ import MoveDrafts from "@/components/home/MoveDrafts";
 import { NotYetProvider } from "@/components/home/NotYet";
 import NewGift from "@/components/home/NewGift";
 import NewInvitation from "@/components/home/NewInvitation";
-import StartBanners from "@/components/home/StartBanners";
-import { CARD, ON_DARK, ON_DARK_MAIN } from "@/components/home/styles";
+import { BELOW_BAND, CARD, HOME_BAND, ON_DARK, ON_DARK_MAIN, PAGE_TITLE } from "@/components/home/styles";
 import Yours from "@/components/home/Yours";
 import type { Opens } from "@/components/home/YoursMenu";
 import type { TemplateId, ThemeId } from "@/engine/page/types";
@@ -95,12 +96,12 @@ export default async function HomePage() {
 
   return (
     <NotYetProvider>
-      <Banner />
-      <main className="mx-auto max-w-[1200px] px-5 pt-9 pb-24 sm:px-8 sm:pt-11">
+      <Banner {...HOME_BAND} />
+      <main className="mx-auto max-w-[1200px] px-5 pt-9 pb-24 sm:px-8 sm:pt-10">
         <div className="flex flex-wrap items-end justify-between gap-5 text-white">
           <div>
             <p className="text-sm text-white/75">{weekdayDate(now)}</p>
-            <h1 className="mt-1.5 text-[32px] leading-tight font-semibold tracking-[-0.025em] sm:text-[40px]">{name ? `नमस्ते, ${name}` : "नमस्ते"}</h1>
+            <h1 className={`mt-1 ${PAGE_TITLE}`}>{name ? `नमस्ते, ${name}` : "नमस्ते"}</h1>
           </div>
           <div className="flex flex-wrap gap-2.5">
             <NewInvitation className={ON_DARK}>Wedding invitation</NewInvitation>
@@ -113,16 +114,14 @@ export default async function HomePage() {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-wrap items-start gap-6 sm:mt-16">
+        <div className={`${BELOW_BAND} flex flex-wrap items-start gap-6`}>
           <div className="flex min-w-0 flex-[999_1_600px] flex-col gap-6">
             <MoveDrafts owner={user.id} />
             <Mood mood={mood} name={name} />
             <Yours cards={cards} />
           </div>
-          {/* (one card for both: fewer boxes) */}
           <aside className={`${CARD} min-w-0 flex-[1_1_300px]`}>
             <ComingUp days={days} name={name} gifts={giftsForToday(days, cards, now)} />
-            <StartBanners name={name} />
           </aside>
         </div>
       </main>

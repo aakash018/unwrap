@@ -1,3 +1,7 @@
-// Shown while the page's data loads (components/home/LoadingPage.tsx).
+// Shown while Home's data loads (components/home/LoadingPage.tsx), with Home's short band.
 
-export { default } from "@/components/home/LoadingPage";
+import LoadingPage from "@/components/home/LoadingPage";
+
+export default function Loading() {
+  return <LoadingPage home />;
+}

@@ -19,7 +19,7 @@ export default function Dialog({ ref, title, note, wide, children }: Props) {
       ref={ref}
       aria-label={title}
       onClick={(event) => event.target === ref.current && close()} // pressed beside it
-      className={`m-auto ${wide ? "w-[min(44rem,calc(100vw-2rem))]" : "w-[min(37.5rem,calc(100vw-2rem))]"} overflow-y-auto overscroll-contain rounded-[18px] bg-cream p-0 text-ink shadow-[0_24px_60px_-20px_rgba(23,24,26,0.45)] backdrop:bg-ink/40`}
+      className={`m-auto ${wide ? "w-[min(44rem,calc(100vw-2rem))]" : "w-[min(37.5rem,calc(100vw-2rem))]"} overflow-y-auto overscroll-contain rounded-xl bg-cream p-0 text-ink shadow-[0_24px_60px_-20px_rgba(23,24,26,0.45)] backdrop:bg-ink/40`}
     >
       <div className="flex justify-between gap-4 pt-6 pr-5 pl-6 sm:pl-7">
         <div>
