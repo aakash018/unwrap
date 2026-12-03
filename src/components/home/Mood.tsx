@@ -3,8 +3,9 @@
 //             how many are coming and their meals (the RSVP), See replies
 //   opened  – a gift was opened lately: "Soni opened your gift"
 //   sent    – a gift is out, not opened yet: waiting, warmly
-//   day     – a special day is near: "Soni's birthday is in 9 days" → make something
-//   start   – nothing's happening: three ready-made gifts and a push to make one
+//   start   – nothing's out: the ready-made gifts and a push to make one; also
+//             when a special day is near (founder, 2 Dec 2026: no card of its
+//             own, the Coming up panel already shows it)
 // Which one is worked out on the server (app/(site)/home/page.tsx).
 //
 // A white card that rises over the lantern banner at the top of Home (Claude
@@ -17,8 +18,8 @@ import Link from "next/link";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import type { ReadyMadeId, TemplateId, ThemeId } from "@/engine/page/types";
 import { fromToday, longDate, today } from "@/lib/dates";
-import { detailsUrl, editUrl, READY_MADE, READY_MADE_FOR, repliesUrl, shareUrl, type Gift, type Invitation } from "@/lib/projects";
-import type { SpecialDay } from "@/lib/special-days";
+import { detailsUrl, editUrl, READY_MADE, repliesUrl, shareUrl, type Gift, type Invitation } from "@/lib/projects";
+import { startableNow, untilOf } from "@/engine/page/seasons";
 import StatusMark from "../StatusMark";
 import Cover from "./Cover";
 import NewGift from "./NewGift";
@@ -30,7 +31,6 @@ export type MoodOf =
   | { kind: "wedding"; one: Invitation & Opens }
   | { kind: "opened"; one: Gift & Opens }
   | { kind: "sent"; one: Gift & Opens }
-  | { kind: "day"; day: SpecialDay }
   | { kind: "start" };
 
 const short = (day: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(Date.parse(`${day}T00:00:00Z`));
@@ -110,11 +110,6 @@ function Edit({ one }: { one: (Gift | Invitation) & Opens }) {
       </Link>
     </>
   );
-}
-
-function dayTitle(day: SpecialDay) {
-  const what = day.kind === "birthday" ? `${day.person}'s birthday` : day.kind === "anniversary" ? `Your anniversary with ${day.person}` : day.label || `A special day with ${day.person}`;
-  return `${what} ${day.inDays === 0 ? "is today" : day.inDays === 1 ? "is tomorrow" : `is in ${day.inDays} days`}`;
 }
 
 export default function Mood({ mood, name }: { mood: MoodOf; name: string }) {
@@ -209,24 +204,6 @@ export default function Mood({ mood, name }: { mood: MoodOf; name: string }) {
     );
   }
 
-  if (mood.kind === "day") {
-    const { day } = mood;
-    const extra = day.turns ? (day.kind === "birthday" ? `${day.person} turns ${day.turns}. ` : day.kind === "anniversary" ? `${day.turns} ${day.turns === 1 ? "year" : "years"} together. ` : "") : "";
-    return (
-      <Hero
-        art={{ of: READY_MADE_FOR[day.kind] }}
-        status={<StatusMark tone="quiet">Coming up · {short(day.next)}</StatusMark>}
-        title={dayTitle(day)}
-        words={<>{extra}Make something they&apos;ll keep.</>}
-        actions={
-          <NewGift name={name} className={PRIMARY} preset={{ to: day.person, start: `ready:${READY_MADE_FOR[day.kind]}` }}>
-            Make something for {day.person}
-          </NewGift>
-        }
-      />
-    );
-  }
-
   // Nothing out (founder, 1 Dec 2026: its buttons repeated "New gift" and
   // "Wedding invitation" just above): the three ready-made gifts are the
   // buttons, each opening New gift with it chosen, and one quiet way to
@@ -246,14 +223,17 @@ export default function Mood({ mood, name }: { mood: MoodOf; name: string }) {
       }
       below={
         // (as many columns as there are ready-made gifts; two a row on a phone)
-        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-[repeat(var(--n),minmax(0,1fr))]" style={{ "--n": READY_MADE.length } as CSSProperties}>
-          {READY_MADE.map(({ id, name: title, note }) => (
+        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-[repeat(var(--n),minmax(0,1fr))]" style={{ "--n": startableNow(READY_MADE).length } as CSSProperties}>
+          {startableNow(READY_MADE).map(({ id, name: title, note, season }) => (
             <NewGift key={id} name={name} preset={{ start: `ready:${id}` }} className="group cursor-pointer rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-wine">
               <span className={`block ${PICTURE} transition-transform duration-300 group-hover:-translate-y-1`}>
                 <Cover of={id} sizes="(min-width: 640px) 180px, 45vw" />
               </span>
               <span className="mt-3 block text-[14px] leading-snug font-medium">{title}</span>
-              <span className="mt-0.5 block text-[13px] text-soft">{note.split(".")[0]}</span>
+              <span className="mt-0.5 block text-[13px] text-soft">
+                {note.split(".")[0]}
+                {season && <span className="text-wine"> · {untilOf({ season })}</span>}
+              </span>
             </NewGift>
           ))}
         </div>

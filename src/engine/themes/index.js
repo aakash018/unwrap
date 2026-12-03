@@ -29,6 +29,7 @@ import love from './love';
 import birthday from './birthday';
 import anniversary from './anniversary';
 import sorry from './sorry';
+import christmas from './christmas';
 
 const plain = {
   id: 'plain',
@@ -41,10 +42,10 @@ const plain = {
   createScene: null, // nothing moving
 };
 
-export const THEMES = { love, birthday, anniversary, sorry, plain };
+export const THEMES = { love, birthday, anniversary, sorry, christmas, plain };
 
 // Order in the picker.
-export const THEME_ORDER = ['love', 'birthday', 'anniversary', 'sorry', 'plain'];
+export const THEME_ORDER = ['love', 'birthday', 'anniversary', 'sorry', 'christmas', 'plain'];
 
 // Themes that were taken away, and what a gift made on one shows instead
 // (page/saved.js): Marigold (removed 1 Dec 2026, Sorry took its place) becomes

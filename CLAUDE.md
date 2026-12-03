@@ -287,7 +287,60 @@ Read `README.md` for setup and the folder map.
   `sorry-rain`; `ready-made/sorry.js`: a paper crane in the box, autumn-leaf
   petals, what I should have said, a sincere letter, a promise). Marigold was removed: a
   gift saved on it shows as plain in its cream (`RETIRED` in themes/index.js,
-  used by page/saved.js). If a
+  used by page/saved.js). Christmas · क्रिसमस (3 Dec 2026; `themes/christmas.js`) is
+  the first SEASONAL theme: a Christmas-card crimson night (founder: "more
+  red, like Christmas cards"; a flat SVG mock was "bland", so it was painted
+  in the engine instead, reusing Anniversary's `snowRange`/`hillRange` and
+  Birthday's `wrappedGift`/`lawnLantern`). Top: a cream moon that Santa's
+  sleigh and four reindeer cross in silhouette (now and then, or tap the
+  moon), snowy pine boughs from the corners hung with glass baubles and live
+  fairy lights (drawn in the backdrop, not a parallax layer, so the lights
+  sit on them). Snow falls all the way down. End: snowy peaks under the red
+  sky, a forest, a snowfield, the big decorated tree (tap: lights run up it)
+  with presents (tap: the bow bursts gold), a timber lodge with lit windows,
+  wreath, eave lights and chimney smoke, lanterns, sleigh tracks, a Santa hat
+  on the lamp post, prayer flags. Easter eggs (founder: "not interactable at
+  all… no fun easter eggs"): the corner baubles are live and each tap swings
+  one and chimes the next note of Jingle Bells (`chime.js` JINGLE, like
+  Birthday's bulbs); tap Santa for a present on a parachute (tap it: gold);
+  the chimney (his boots go down it, then the windows light); the star
+  ("22 sleeps till Christmas", Nepal's date); the snowfield (three taps build
+  a snowman in a Dhaka topi); catch ten snowflakes (gold snow). All secrets
+  found: the whole song with the lights in time, Santa low over the lodge,
+  presents on parachutes. Its ready-made is "A snowy night for you"
+  (`ready-made/christmas.js`, id `christmas-night`), laid out around surprises
+  (not the usual notes/scratch card): a gift box with a SNOW GLOBE, two
+  CRACKERS to pull, photos, a letter, a nudge to play the baubles.
+- **Christmas-only surprises** (`season: 'christmas'` on a present or block:
+  only offered in season; one already on a page stays): the snow globe
+  (`giftbox/SnowGlobe.jsx`: a render, no snow baked in; once out of the box
+  it's on the page sheet and can be dragged anywhere, tap to shake. The snow
+  is real physics, `giftbox/globeSnow.js`: a 28×28 stable-fluids water grid
+  (shoved by the globe's jerks, left behind when it turns, through the tree,
+  around the cottage), flakes that sink at their size, flutter, lag, and land
+  on the mound, tree tiers and roof until a current lifts them; gravity
+  follows the tilt; glitter sparkles. It sleeps once everything rests;
+  ~0.2 ms a frame while moving) and the cracker (`blocks/cracker`: pull both ends or
+  tap; it snaps with `bang()`, the torn halves fly, a gold crown pops up, the
+  sender's line unfolds on a slip). Both are rendered by the gift box's path
+  tracer: `tools/presents/christmas.h`, `bake-christmas.sh` (a few minutes),
+  `sheets-christmas.mjs` → `public/presents/snow-globe.webp`, `cracker*.webp`.
+- **Seasons** (`engine/page/seasons.js`): a theme or ready-made with
+  `season: 'christmas'` can only be STARTED in its window (Christmas: 1 Dec –
+  1 Jan, Nepal time), comes back each year, is listed first with "· Until
+  1 Jan" (plain text, no badge); gifts made on it keep working for ever.
+  `startableNow(list)` filters New gift, Home's ready-mades and the editor's
+  Themes (which keeps the page's own theme).
+- **Song** (`blocks/song`, founder 3 Dec 2026): a wooden music box; tap to
+  play (lid lifts, brass tree turns). One player for the page
+  (`page/music.js`), so it plays while scrolling, with a round pause button
+  in the corner (`page/FloatingPlayer.jsx`). Browsers play sound only after a
+  tap and gifts open by themselves, so "start when they open the gift box"
+  (on by default) has the gift box's first tap start it. Songs upload to
+  Supabase Storage (`songs` bucket, the sender's own folder, 15 MB; migration
+  `20261203120000_songs.sql`) through a one-time link from
+  `app/projects/songs.ts`; the page keeps only the address. The engine gets
+  the uploader as `<Editor uploads={{ song }}>` (`state/uploads.js`). If a
   theme's text colours change, list the old ones in its `oldInks`. Light painted
   on a half-clear canvas goes dull when printed on paper: paint it afterwards,
   underneath (`destination-over`), as `afterglow` and `lowSun` do.

@@ -31,6 +31,7 @@
 //   onHome     – called to leave the editor
 //   status     – a word for the header: 'Saved', 'Saving…'
 //   publish    – { label, onClick } for the header's Publish button (optional)
+//   uploads    – where big files go: { song(file) → url } (state/uploads.js)
 'use client';
 
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
@@ -39,6 +40,7 @@ import Canvas from './components/Canvas/Canvas';
 import Inspector, { showsInspector } from './components/Inspector/Inspector';
 import { pageReducer, openPage } from './state/pageReducer';
 import { startHistory, withHistory } from './state/history';
+import { UploadsContext } from './state/uploads';
 import { toSaved } from './page/saved';
 import Actions from './components/Actions';
 import { sendPage, answerPreviews } from './preview/channel';
@@ -68,7 +70,7 @@ function savedDevice() {
 const editing = withHistory(pageReducer); // the page, and the pages before it (for undo)
 const begin = (saved) => startHistory(openPage(saved));
 
-export default function Editor({ saved, onChange, previewUrl, channel, onHome, status, publish }) {
+export default function Editor({ saved, onChange, previewUrl, channel, onHome, status, publish, uploads = null }) {
   const [history, change] = useReducer(editing, saved, begin);
   const page = history.present;
 
@@ -170,6 +172,7 @@ export default function Editor({ saved, onChange, previewUrl, channel, onHome, s
   return (
     // (the right panel only shows when there's something in it; neither shows
     // while they're hidden)
+    <UploadsContext.Provider value={uploads}>
     <div className={`relative grid h-screen overflow-hidden ${bare ? 'grid-cols-[1fr]' : panel ? 'grid-cols-[304px_1fr_248px]' : 'grid-cols-[304px_1fr]'}`}>
       {!bare && <Toolbar page={shown} dispatch={dispatch} onAdd={addBlock} onHome={onHome} open={leftTab} onOpen={setLeftTab} onHidePanels={() => showPanels(false)} />}
       <Canvas page={shown} dispatch={dispatch} apiRef={canvasApi} device={device} onDevice={chooseDevice} actions={panel && !bare ? null : actions} />
@@ -187,5 +190,6 @@ export default function Editor({ saved, onChange, previewUrl, channel, onHome, s
         </button>
       )}
     </div>
+    </UploadsContext.Provider>
   );
 }

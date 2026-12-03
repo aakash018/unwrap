@@ -58,6 +58,8 @@
   --animate-shine: shine 900ms ease-in-out both; /* light across a framed photo */
   --animate-shuffle: shuffle 450ms cubic-bezier(0.22, 1, 0.36, 1) both; /* next polaroid */
   --animate-eq: eq 900ms ease-in-out infinite; /* voice-note bars */
+  --animate-turn: turn 3.2s ease-in-out infinite; /* the music box's little tree */
+  --animate-note: note 2.6s ease-out infinite both; /* …and the notes rising from it */
   --animate-breeze: breeze 7s ease-in-out infinite; /* flowers stirring */
 
   --animate-fade: fade 300ms ease-out both; /* behind a letter being read */
@@ -131,6 +133,23 @@
   @keyframes eq {
     0%, 100% { height: 6px; }
     50% { height: 22px; }
+  }
+  @keyframes cracker-flash {
+    0% { opacity: 1; transform: translateX(-50%) scale(0.6); }
+    100% { opacity: 0; transform: translateX(-50%) scale(1.4); }
+  }
+  @keyframes cracker-slip {
+    0% { opacity: 0; transform: translateX(-50%) scaleY(0.1) rotate(-4deg); }
+    100% { opacity: 1; transform: translateX(-50%) scaleY(1) rotate(-2deg); }
+  }
+  @keyframes turn {
+    0%, 100% { transform: scaleX(1); }
+    50% { transform: scaleX(-1); }
+  }
+  @keyframes note {
+    0% { transform: translateY(14px); opacity: 0; }
+    25% { opacity: 1; }
+    100% { transform: translateY(-26px); opacity: 0; }
   }
 }
 

@@ -32,7 +32,6 @@ import { requireUser } from "@/lib/user";
 export const metadata: Metadata = { title: "Home" };
 
 const WEEK = 7 * 24 * 60 * 60 * 1000;
-const SOON = 30; // days: a special day this close is the top of Home
 
 // The first name, to sign gifts with (a name may be missing: it's the email then).
 const firstName = (name: string) => (name.includes("@") ? "" : name.split(" ")[0]);
@@ -56,8 +55,9 @@ function asCard(one: Listed, now: string): (Invitation | Gift) & Opens {
 }
 
 // What the top of Home is about: a live wedding, then a gift opened (or sent)
-// this week, then a special day near, else a gentle push to make something.
-function moodOf(cards: ((Invitation | Gift) & Opens)[], published: Map<string, string | undefined>, days: SpecialDay[]): MoodOf {
+// this week, else a gentle push to make something (a special day near has no
+// card here: Coming up shows it; founder, 2 Dec 2026).
+function moodOf(cards: ((Invitation | Gift) & Opens)[], published: Map<string, string | undefined>): MoodOf {
   const now = Date.now();
   const wedding = cards.find((one): one is Invitation & Opens => one.kind === "invitation" && one.status === "live");
   if (wedding) return { kind: "wedding", one: wedding };
@@ -66,7 +66,6 @@ function moodOf(cards: ((Invitation | Gift) & Opens)[], published: Map<string, s
   if (opened) return { kind: "opened", one: opened };
   const sent = gifts.find((one) => !one.opens && now - Date.parse(published.get(one.id) ?? "0") < WEEK);
   if (sent) return { kind: "sent", one: sent };
-  if (days[0] && days[0].inDays <= SOON) return { kind: "day", day: days[0] };
   return { kind: "start" };
 }
 
@@ -92,7 +91,7 @@ export default async function HomePage() {
   // (the RSVP totals of published invitations)
   const replies = await replyTotals(projects.filter((one) => one.kind === "invitation" && one.slug).map((one) => one.id));
   const cards = projects.map((one) => ({ ...asCard(one, now), replies: replies.get(one.id) }));
-  const mood = moodOf(cards, new Map(projects.map((one) => [one.id, one.publishedAt])), days);
+  const mood = moodOf(cards, new Map(projects.map((one) => [one.id, one.publishedAt])));
   const name = firstName(user.name);
 
   return (

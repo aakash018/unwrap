@@ -25,7 +25,7 @@ export const waterSize = (y, h) => 0.2 + 0.8 * Math.max(0, Math.min(1, (y - (h -
 
 // The snow range. `peaks` = [x, height, steepness] (0..1 of w, px); brushed
 // along its slopes: the side facing the last light (right) warm, the other cool.
-function snowRange(ctx, w, base, { peaks, seed, cool, warm, rock, haze }) {
+export function snowRange(ctx, w, base, { peaks, seed, cool, warm, rock, haze }) {
   const r = seeded(seed);
   const bumps = Array.from({ length: 6 }, (_, i) => [r() * 6, 0.024 * 1.9 ** i, 15 / 1.62 ** i]);
   const ridge = (x) => {
@@ -84,7 +84,7 @@ function snowRange(ctx, w, base, { peaks, seed, cool, warm, rock, haze }) {
 }
 
 // A wooded hill range in front of them.
-function hillRange(ctx, w, base, { height, seed, color, light, haze }) {
+export function hillRange(ctx, w, base, { height, seed, color, light, haze }) {
   const r = seeded(seed);
   const p = [r() * 6, r() * 6, r() * 6];
   const ridge = (x) => base - height * (0.6 + 0.26 * Math.sin(x / 170 + p[0]) + 0.1 * Math.sin(x / 61 + p[1]) + 0.04 * Math.sin(x / 17 + p[2]));

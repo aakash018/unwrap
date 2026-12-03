@@ -13,16 +13,18 @@ export const TEMPLATES: { id: TemplateId; name: string; note: string }[] = [
   { id: "garden-wedding", name: "Garden Wedding", note: "A Christian ceremony at golden hour" },
 ];
 
-export const THEMES: { id: ThemeId; name: string }[] = [
+// (`season`: only startable for a while each year: engine/page/seasons.js)
+export const THEMES: { id: ThemeId; name: string; season?: string }[] = [
   { id: "love", name: "Love" },
   { id: "birthday", name: "Birthday" },
   { id: "anniversary", name: "Anniversary" },
   { id: "sorry", name: "Sorry" },
+  { id: "christmas", name: "Christmas", season: "christmas" },
   { id: "plain", name: "Plain" },
 ];
 
 // (their names live with the engine: engine/ready-made/names.js)
-export const READY_MADE = READY_MADE_NAMES as { id: ReadyMadeId; name: string; note: string }[];
+export const READY_MADE = READY_MADE_NAMES as { id: ReadyMadeId; name: string; note: string; season?: string }[];
 
 // The ready-made gift that fits a special day (lib/special-days.ts): Home's
 // "Make something for Soni" starts from it.

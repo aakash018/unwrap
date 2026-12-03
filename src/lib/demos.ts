@@ -39,6 +39,7 @@ export const DEMO_GIFTS: Record<string, Demo> = {
   demo: { theme: "love", readyMadeId: "love-sky", toName: "Maya", fromName: "Aaku", title: "A gift for Maya", description: "Open it when you have a quiet minute.", color: "#24123a" },
   anniversary: { theme: "anniversary", readyMadeId: "anniversary-lake", toName: "Soni", fromName: "Aaku", title: "Happy anniversary, Soni", description: "Another year of us. There’s a lake waiting.", color: "#14394a" },
   birthday: { theme: "birthday", readyMadeId: "birthday-garden", toName: "Maya", fromName: "Aaku", title: "Happy birthday, Maya", description: "Someone made you a garden.", color: "#3d2457" },
+  christmas: { theme: "christmas", readyMadeId: "christmas-night", toName: "Maya", fromName: "Aaku", title: "For Maya, from Aaku", description: "Merry Christmas. Open your present.", color: "#7a111c" },
   sorry: { theme: "sorry", readyMadeId: "sorry-rain", toName: "Maya", fromName: "Aaku", title: "For Maya, from Aaku", description: "Something I should have said sooner.", color: "#7a4a4e" },
 };
 

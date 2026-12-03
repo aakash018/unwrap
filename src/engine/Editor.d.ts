@@ -10,6 +10,7 @@ type Props = {
   onHome: () => void;
   status: string;
   publish?: { label: string; onClick: () => void }; // the header's Publish button
+  uploads?: { song: (file: File) => Promise<string> } | null; // where big files go (state/uploads.js)
 };
 
 export default function Editor(props: Props): ReactElement;

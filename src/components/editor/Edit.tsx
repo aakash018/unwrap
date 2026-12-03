@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { startProgress } from "@/components/PageProgress";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { saveDraft } from "@/app/projects/actions";
+import { songUploadLink } from "@/app/projects/songs";
 import Publish from "@/components/home/Publish";
 import { infoOf } from "@/engine/page/info";
 import type { Saved } from "@/engine/page/types";
@@ -17,6 +18,19 @@ import { previewUrl, type Kind } from "@/lib/projects";
 import Message from "./Message";
 
 const Editor = dynamic(() => import("@/engine/Editor"), { ssr: false });
+
+// Where a Song element's song goes (engine/state/uploads.js): the server makes
+// a one-time link into this person's folder in Storage, and the browser sends
+// the file there itself (app/projects/songs.ts).
+const uploads = {
+  async song(file: File): Promise<string> {
+    const link = await songUploadLink(file.type, file.size).catch(() => ({ ok: false as const, problem: "That didn't work. Check your connection." }));
+    if (!link.ok) throw new Error(link.problem);
+    const sent = await fetch(link.uploadUrl, { method: "PUT", headers: { "content-type": file.type, "x-upsert": "false" }, body: file }).catch(() => null);
+    if (!sent?.ok) throw new Error("The song didn't upload. Check your connection and try again.");
+    return link.songUrl;
+  },
+};
 
 const PAUSE_MS = 500; // save this long after the last change
 
@@ -118,6 +132,7 @@ export default function Edit({ kind, id, saved: first, slug: firstSlug, changed:
           channel={id}
           status={status}
           publish={publish}
+          uploads={uploads}
           onHome={async () => {
             startProgress();
             await save();

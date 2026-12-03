@@ -25,6 +25,7 @@ static inline F smooth(F a,F b,F x){F t=clampf((x-a)/(b-a),0,1);return t*t*(3-2*
 static V hex(int h){auto c=[](int v){F s=v/255.f;return s<=.04045f?s/12.92f:powf((s+.055f)/1.055f,2.4f);};return{c(h>>16&255),c(h>>8&255),c(h&255)};}
 struct Rng{uint64_t s;Rng(uint64_t a):s(a*0x9E3779B97F4A7C15ull+1){for(int i=0;i<4;i++)u();}uint32_t u(){s^=s>>12;s^=s<<25;s^=s>>27;return (s*2685821657736338717ull)>>32;}F f(){return (u()>>8)*(1.f/16777216.f);}};
 enum{DIFF,VELVET,PETAL,LEAF,GOLD,GLASS,SATIN,SILK,FOIL};
+static float GLASS_IOR=2.42f,GLASS_SPLIT=.035f;// a scene may change them (the snow globe is water, and splits colour less)
 struct Tri{V a,e1,e2,n[3],c[3];int m,lay;};
 vector<Tri> T;int LAY=0;// which layer is being modelled
 static int SHOW[32],HIDE[32]={0},GHOST[32]={0};
@@ -109,7 +110,7 @@ static V radiance(V o,V d,Rng&r,F&alpha){V L(0),th(1);alpha=1;F lastPdf=-1;int c
     Tri&t=T[h.i];if(b==0&&GHOST[t.lay]){o=o+d*(h.t+1e-3f);b--;continue;}if(b==0&&!SHOW[t.lay]){alpha=0;return 0;}F w=1-h.u-h.v;V p=o+d*h.t,ng=norm(cross(t.e1,t.e2)),n=norm(t.n[0]*w+t.n[1]*h.u+t.n[2]*h.v),alb=t.c[0]*w+t.c[1]*h.u+t.c[2]*h.v;
     if(t.m==GLASS){// refract, a little apart for each colour
       if(chan<0){chan=(int)(r.f()*3)%3;V mk(chan==0?3:0,chan==1?3:0,chan==2?3:0);th=th*mk;}
-      F ior=2.42f+(chan-1)*.035f;bool in=dot(d,ng)<0;V nn=in?ng:-ng;F e=in?1/ior:ior,c=-dot(d,nn),k=1-e*e*(1-c*c);F R=1;if(k>0){F ct=sqrtf(k),a=in?c:ct;F r0=powf((ior-1)/(ior+1),2);R=r0+(1-r0)*powf(1-a,5);}
+      F ior=GLASS_IOR+(chan-1)*GLASS_SPLIT;bool in=dot(d,ng)<0;V nn=in?ng:-ng;F e=in?1/ior:ior,c=-dot(d,nn),k=1-e*e*(1-c*c);F R=1;if(k>0){F ct=sqrtf(k),a=in?c:ct;F r0=powf((ior-1)/(ior+1),2);R=r0+(1-r0)*powf(1-a,5);}
       if(r.f()<R)d=d+nn*(2*c);else d=norm(d*e+nn*(e*c-sqrtf(k)));o=p+d*2e-4f;lastPdf=-1;if(b>9&&r.f()<.2f)break;continue;}
     if(dot(ng,d)>0)ng=-ng;if(dot(n,ng)<0)n=-n;V wo=-d;if(dot(n,wo)<.01f)n=norm(n+wo*(.02f-dot(n,wo)));
     {F pl;V wi=sampleLight(r,pl);F pb;V f=evalB(t.m,alb,n,wo,wi,pb);if(pl>0&&(f.x+f.y+f.z)>0){Hit s;V so=p+(dot(wi,ng)>0?ng:-ng)*3e-4f;if(!trace(so,wi,s,true)){V li(0);for(auto&l:Ls)if(dot(wi,l.d)>l.c)li=li+l.L;V c=th*f*li*(1/pl)*(pl*pl/(pl*pl+pb*pb));F mx=fmaxf(c.x,fmaxf(c.y,c.z));if(mx>30)c=c*(30/mx);L=L+c;}}}

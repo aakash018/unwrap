@@ -19,6 +19,8 @@
 //                            size it's drawn at (used for the surprises)
 //   editableText – true if double-clicking lets you type into it
 //   section      – a full-width scene that stacks down the page (src/sections)
+//   season       – only to be added in that season (page/seasons.js): a
+//                  Christmas-only surprise; one already on a page stays
 //   defaults     – starting props for a new block of this type
 //   Component    – how it looks on the page   ({ props, onChange, isSelected, isEditing, preview })
 //                  `preview` is true when a receiver is viewing (no editor hints)
@@ -40,6 +42,8 @@ import GiftBoxBlock from './giftbox/GiftBoxBlock';
 import LetterBlock from './letter/LetterBlock';
 import PolaroidsBlock from './polaroids/PolaroidsBlock';
 import VoiceNoteBlock from './voice/VoiceNoteBlock';
+import SongBlock from './song/SongBlock';
+import CrackerBlock from './cracker/CrackerBlock';
 import StickyNoteBlock from './sticky/StickyNoteBlock';
 import { NOTE_COLORS } from './sticky/colors';
 import ScratchCardBlock from './scratch/ScratchCardBlock';
@@ -145,6 +149,27 @@ export const BLOCKS = {
     resize: 'scale',
     defaults: { src: '', label: 'for you · side A' },
     Component: VoiceNoteBlock,
+  },
+  song: {
+    group: 'surprise',
+    label: 'Song',
+    icon: '♪',
+    width: 300,
+    minWidth: 120,
+    resize: 'scale',
+    defaults: { src: '', title: '', withBox: true },
+    Component: SongBlock,
+  },
+  cracker: {
+    group: 'surprise',
+    label: 'Cracker',
+    icon: '✦',
+    season: 'christmas',
+    width: 320,
+    minWidth: 160,
+    resize: 'scale',
+    defaults: { message: 'What do snowmen eat for breakfast?\nSnowflakes.' },
+    Component: CrackerBlock,
   },
   sticky: {
     group: 'surprise',

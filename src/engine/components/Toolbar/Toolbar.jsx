@@ -20,6 +20,7 @@ import ChaptersList from './ChaptersList';
 import ThemePicker from '../Inspector/ThemePicker';
 import Icon from '../shared/Icon';
 import { DROP_TYPE } from '../Canvas/Canvas';
+import { inSeason } from '../../page/seasons';
 
 const GIFT_TABS = [
   { id: 'layers', label: 'Layers', icon: 'layers' },
@@ -47,7 +48,7 @@ function Tiles({ group, onAdd }) {
   return (
     <div className="grid grid-cols-2 gap-1.5">
       {Object.entries(BLOCKS)
-        .filter(([, block]) => block.group === group)
+        .filter(([, block]) => block.group === group && (!block.season || inSeason(block.season)))
         .map(([type, block]) => (
           <button
             key={type}

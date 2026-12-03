@@ -8,6 +8,7 @@ import { buttonClasses } from '../../components/shared/Button';
 import { readFileAsDataURL } from '../../utils/readFileAsDataURL';
 import { PETALS } from './petals';
 import { PRESENTS } from './presents';
+import { startableNow } from '../../page/seasons';
 
 export default function GiftBoxSettings({ props, onChange }) {
   const present = PRESENTS[props.present] ? props.present : 'roses';
@@ -16,7 +17,7 @@ export default function GiftBoxSettings({ props, onChange }) {
     <>
       <Field label="What's inside">
         <div className="grid grid-cols-2 gap-1.5">
-          {Object.entries(PRESENTS).map(([id, { label }]) => (
+          {startableNow(Object.entries(PRESENTS).map(([id, one]) => ({ id, ...one })), Date.now(), present).map(({ id, label }) => (
             <button
               key={id}
               type="button"

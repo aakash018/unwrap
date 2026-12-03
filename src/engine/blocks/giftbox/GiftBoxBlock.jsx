@@ -3,6 +3,8 @@
 //   tap again  → the lid swings open, petals fly, and the present comes up
 //   then the present is there to play with; tapping the box closes it
 // What's inside is the sender's choice (presents.js). Words belong in a letter.
+// Its first tap also starts a song that's waiting for it (a Song element set
+// to start with the box: page/music.js).
 //
 // The box is a render in layers (public/presents; how they're made:
 // tools/presents): its back and inside, the present, its front, its lid. The
@@ -19,6 +21,7 @@ import { createOpening } from './opening';
 import { burst, preparePetals } from './burst';
 import { holdOpen, whenQuiet } from '../../page/ready';
 import { calm } from './pageLayer';
+import { fromBox } from '../../page/music';
 
 const STEPS = ['tap the ribbon', 'once more · खोल त!'];
 const BOX_PICTURES = ['box-back', 'box-front', 'box-lid', 'box-shade', 'tied-shade', 'silk-tied', 'silk-fallen', 'floor'];
@@ -44,7 +47,7 @@ function Silk({ name, color, style }) {
 // A longer name is written smaller, to fit the tag.
 const tagSize = (tag) => Math.min(15, Math.max(10, 150 / tag.length));
 
-export default function GiftBoxBlock({ props }) {
+export default function GiftBoxBlock({ props, preview }) {
   const [step, setStep] = useState(0); // 0 tied, 1 untied, 2 open
   const [moving, setMoving] = useState(''); // '', 'untie', 'open' or 'close'
   const [out, setOut] = useState(''); // the present: '', 'rising', 'out' or 'sinking'
@@ -85,6 +88,9 @@ export default function GiftBoxBlock({ props }) {
   const later = (ms, action) => timers.current.push(setTimeout(action, ms));
 
   const onTap = async () => {
+    // the first tap starts a song set to come with the box (page/music.js);
+    // it has to happen right here, in the tap, before anything waits
+    if (preview && step === 0) fromBox();
     if (moving) return;
     const next = (step + 1) % 3;
     const action = ['close', 'untie', 'open'][next];

@@ -25,7 +25,7 @@ export function zoomFor(layout, width, height) {
 
 // ── How tall things are, roughly (the real height is only known once drawn) ──
 
-const DRAWN = { giftbox: [300, 421], letter: [300, 317], polaroids: [280, 337], voice: [300, 300], sticky: [240, 271], scratch: [320, 237], dakshina: [280, 290], secret: [44, 44] };
+const DRAWN = { giftbox: [300, 421], letter: [300, 317], polaroids: [280, 337], voice: [300, 300], song: [300, 282], cracker: [320, 290], sticky: [240, 271], scratch: [320, 237], dakshina: [280, 290], secret: [44, 44] };
 export const TEXT_SIZE = { heading: 44, text: 17 };
 
 export function roughHeight({ type, props }, frame) {

@@ -10,12 +10,14 @@ import anniversary from './anniversary';
 import birthday from './birthday';
 import love from './love';
 import sorry from './sorry';
+import christmas from './christmas';
 
 const READY_MADE = {
   'love-sky': { theme: 'love', elements: love },
   'birthday-garden': { theme: 'birthday', elements: birthday },
   'anniversary-lake': { theme: 'anniversary', elements: anniversary },
   'sorry-rain': { theme: 'sorry', elements: sorry },
+  'christmas-night': { theme: 'christmas', elements: christmas },
 };
 
 // A place: [x, y, w], and perhaps { rotation, size, align }.

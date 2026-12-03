@@ -12,6 +12,8 @@ import love from "./love.jpg";
 import loveSky from "./love-sky.jpg";
 import sorry from "./sorry.jpg";
 import sorryRain from "./sorry-rain.jpg";
+import christmas from "./christmas.jpg";
+import christmasNight from "./christmas-night.jpg";
 
 // (the plain theme has no picture)
 export const COVERS: Record<TemplateId | ThemeId | ReadyMadeId, StaticImageData | null> = {
@@ -19,6 +21,7 @@ export const COVERS: Record<TemplateId | ThemeId | ReadyMadeId, StaticImageData 
   "garden-wedding": gardenWedding,
   love,
   sorry,
+  christmas,
   birthday,
   anniversary,
   plain: null,
@@ -26,4 +29,5 @@ export const COVERS: Record<TemplateId | ThemeId | ReadyMadeId, StaticImageData 
   "birthday-garden": birthdayGarden,
   "anniversary-lake": anniversaryLake,
   "sorry-rain": sorryRain,
+  "christmas-night": christmasNight,
 };

@@ -39,6 +39,7 @@ const SHADES = {
   birthday: ['#150b20', '#41295f'],
   anniversary: ['#04161a', '#164149'],
   sorry: ['#3a2320', '#9c6a5e'],
+  christmas: ['#4a0710', '#a4262f'],
   plain: ['#141110', '#3a322b'],
 };
 

@@ -9,11 +9,12 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { startProgress, stopProgress } from "@/components/PageProgress";
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { COVERS } from "@/covers";
 import type { ReadyMadeId, ThemeId } from "@/engine/page/types";
 import { startProject } from "@/app/projects/actions";
 import { editUrl, READY_MADE, THEMES } from "@/lib/projects";
+import { startableNow, untilOf } from "@/engine/page/seasons";
 import Dialog, { DialogFooter } from "./Dialog";
 import { INPUT, PRIMARY } from "./styles";
 
@@ -88,8 +89,9 @@ export default function NewGift({ name, children, className, preset }: Props) {
 
             <fieldset className="mt-6">
               <legend className={LABEL}>Start from a ready-made gift</legend>
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
-                {READY_MADE.map(({ id, name, note }, i) => (
+              {/* (one row on a computer, however many there are now: a seasonal one joins them) */}
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-[repeat(var(--n),minmax(0,1fr))] sm:gap-3" style={{ "--n": startableNow(READY_MADE).length } as CSSProperties}>
+                {startableNow(READY_MADE).map(({ id, name, note, season }, i) => (
                   <label key={id} className="group relative cursor-pointer">
                     <input type="radio" name="start" value={`ready:${id}`} defaultChecked={preset?.start ? preset.start === `ready:${id}` : i === 0} className="peer sr-only" />
                     <span className={CHOICE}>
@@ -98,7 +100,10 @@ export default function NewGift({ name, children, className, preset }: Props) {
                       </span>
                       <span className="block px-1.5 pt-2.5 pb-1.5 sm:px-2">
                         <span className="block text-sm leading-snug font-semibold">{name}</span>
-                        <span className="mt-0.5 block text-[13px] text-soft">{occasion(note)}</span>
+                        <span className="mt-0.5 block text-[13px] text-soft">
+                          {occasion(note)}
+                          {season && <span className="text-wine"> · {untilOf({ season })}</span>}
+                        </span>
                       </span>
                     </span>
                     <Tick />
@@ -109,8 +114,8 @@ export default function NewGift({ name, children, className, preset }: Props) {
 
             <fieldset className="mt-6">
               <legend className={LABEL}>Or make it yourself, on a theme</legend>
-              <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-                {THEMES.map(({ id, name }) => (
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-[repeat(var(--n),minmax(0,1fr))]" style={{ "--n": startableNow(THEMES).length } as CSSProperties}>
+                {startableNow(THEMES).map(({ id, name }) => (
                   <label key={id} className="group relative cursor-pointer">
                     <input type="radio" name="start" value={`theme:${id}`} defaultChecked={preset?.start === `theme:${id}`} className="peer sr-only" />
                     <span className={`${CHOICE} rounded-lg! p-1!`}>

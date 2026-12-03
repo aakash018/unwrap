@@ -206,4 +206,5 @@ static Cam kite(F fold){
   if(fold<.02f){crease(top,bot);crease(lf,rt);crease(top,fl);crease(top,fr);crease(bot,V(-m,R-m,0));crease(bot,V(m,R-m,0));}
   return{V(-1.0f,-.9f,9),V(0,0,0),22.5f,1.0f};
 }
-static Cam scene(const char*n,F turn,F lid){int k=(int)lroundf(turn*180/M_PI);if(!strcmp(n,"box")){UNTIE=k/100.f;LIDQ=lid*180/M_PI/100;return giftBox();}if(!strcmp(n,"stem"))return stem();if(!strcmp(n,"petal"))return petal(turn*180/M_PI);if(!strcmp(n,"wing"))return wing(k);if(!strcmp(n,"wingbody"))return wingBody();if(!strcmp(n,"bed"))return bed();if(!strcmp(n,"crane"))return crane(lid);if(!strcmp(n,"kite"))return kite(lid);return roses(turn);}
+#include "christmas.h"
+static Cam scene(const char*n,F turn,F lid){int k=(int)lroundf(turn*180/M_PI);if(!strcmp(n,"box")){UNTIE=k/100.f;LIDQ=lid*180/M_PI/100;return giftBox();}if(!strcmp(n,"stem"))return stem();if(!strcmp(n,"petal"))return petal(turn*180/M_PI);if(!strcmp(n,"wing"))return wing(k);if(!strcmp(n,"wingbody"))return wingBody();if(!strcmp(n,"bed"))return bed();if(!strcmp(n,"crane"))return crane(lid);if(!strcmp(n,"kite"))return kite(lid);if(!strcmp(n,"globe"))return snowGlobe();if(!strcmp(n,"cracker"))return cracker(k);return roses(turn);}

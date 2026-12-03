@@ -11,11 +11,15 @@
 //                   scenery (chapters, or the theme) fills it.
 //   column        – how wide the layout is (layouts.js): everything else is
 //                   placed in it, in the middle of the page.
+//
+// While the gift's song plays, a round button stays in the corner to stop it
+// (FloatingPlayer.jsx, music.js).
 
 import { useMemo, useRef } from 'react';
 import { CeremoniesContext, ceremoniesOf } from '../sections/details/rsvp';
 import { StageContext, PageWidthContext } from '../sections/StoryScene';
 import BlockView from './BlockView';
+import FloatingPlayer from './FloatingPlayer';
 import ThemeLayer from '../themes/ThemeLayer';
 import { THEMES } from '../themes';
 import { PAGE_WIDTH, PAGE_HEIGHT } from '../config';
@@ -60,6 +64,7 @@ export default function GiftPage({ page, zoom = 1, screenHeight = PAGE_HEIGHT, w
           </CeremoniesContext.Provider>
         </PageWidthContext.Provider>
       </StageContext.Provider>
+      <FloatingPlayer />
     </div>
   );
 }

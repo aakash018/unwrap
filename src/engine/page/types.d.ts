@@ -1,10 +1,10 @@
 // What's saved, for TypeScript (see format.js).
 
 export type TemplateId = "hindu-wedding" | "garden-wedding";
-export type ThemeId = "love" | "birthday" | "anniversary" | "sorry" | "plain";
+export type ThemeId = "love" | "birthday" | "anniversary" | "sorry" | "christmas" | "plain";
 
 // A gift with its surprises already in place, to start from (engine/ready-made).
-export type ReadyMadeId = "love-sky" | "birthday-garden" | "anniversary-lake" | "sorry-rain";
+export type ReadyMadeId = "love-sky" | "birthday-garden" | "anniversary-lake" | "sorry-rain" | "christmas-night";
 
 export type Chapter = { id: string; type: string; props: Record<string, unknown> };
 // (size and align: for words, in that layout)

@@ -7,6 +7,8 @@ import GiftBoxSettings from './giftbox/GiftBoxSettings';
 import LetterSettings from './letter/LetterSettings';
 import PolaroidsSettings from './polaroids/PolaroidsSettings';
 import VoiceNoteSettings from './voice/VoiceNoteSettings';
+import SongSettings from './song/SongSettings';
+import CrackerSettings from './cracker/CrackerSettings';
 import StickyNoteSettings from './sticky/StickyNoteSettings';
 import ScratchCardSettings from './scratch/ScratchCardSettings';
 import DakshinaSettings from './dakshina/DakshinaSettings';
@@ -21,6 +23,8 @@ export const SETTINGS = {
   letter: LetterSettings,
   polaroids: PolaroidsSettings,
   voice: VoiceNoteSettings,
+  song: SongSettings,
+  cracker: CrackerSettings,
   sticky: StickyNoteSettings,
   scratch: ScratchCardSettings,
   dakshina: DakshinaSettings,
