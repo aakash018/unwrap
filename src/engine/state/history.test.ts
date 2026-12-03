@@ -5,7 +5,7 @@ import test from "node:test";
 import { startHistory, withHistory } from "./history.js";
 
 type Page = { blocks: { id: string; x: number }[]; selectedId: string | null };
-type Action = { type: string; id?: string; x?: number; at?: number };
+type Action = { type: string; id?: string; x?: number; time?: number };
 
 // a tiny page reducer: move a block, select one, remove one
 function reducer(page: Page, action: Action): Page {
@@ -33,10 +33,10 @@ test("undo puts the page back, redo brings the change again", () => {
 
 test("a drag is one step, but two drags apart are two", () => {
   let state = run([
-    { type: "UPDATE_FRAME", id: "a", x: 1, at: 1000 },
-    { type: "UPDATE_FRAME", id: "a", x: 2, at: 1016 },
-    { type: "UPDATE_FRAME", id: "a", x: 3, at: 1032 },
-    { type: "UPDATE_FRAME", id: "a", x: 9, at: 5000 },
+    { type: "UPDATE_FRAME", id: "a", x: 1, time: 1000 },
+    { type: "UPDATE_FRAME", id: "a", x: 2, time: 1016 },
+    { type: "UPDATE_FRAME", id: "a", x: 3, time: 1032 },
+    { type: "UPDATE_FRAME", id: "a", x: 9, time: 5000 },
   ]);
   state = history(state, { type: "UNDO" });
   assert.equal(xOf(state, "a"), 3);
@@ -46,8 +46,8 @@ test("a drag is one step, but two drags apart are two", () => {
 
 test("moving another element is a step of its own", () => {
   let state = run([
-    { type: "UPDATE_FRAME", id: "a", x: 1, at: 1000 },
-    { type: "UPDATE_FRAME", id: "b", x: 1, at: 1010 },
+    { type: "UPDATE_FRAME", id: "a", x: 1, time: 1000 },
+    { type: "UPDATE_FRAME", id: "b", x: 1, time: 1010 },
   ]);
   state = history(state, { type: "UNDO" });
   assert.equal(xOf(state, "b"), 0);
@@ -61,6 +61,13 @@ test("selecting isn't a step, and a new change drops the redo", () => {
   assert.equal(state.present.selectedId, "b", "keeps what's selected");
   state = history(state, { type: "MOVE", id: "b", x: 5 });
   assert.equal(history(state, { type: "REDO" }), state, "nothing to redo");
+});
+
+test("an action's own `at` (where to add) is left alone", () => {
+  const seen: Action[] = [];
+  const spy = withHistory((page: Page, action: Action) => (seen.push(action), { ...page, blocks: [...page.blocks] }));
+  spy(startHistory(page), { type: "ADD", at: { x: 1, y: 2 } } as unknown as Action);
+  assert.deepEqual((seen[0] as unknown as { at: unknown }).at, { x: 1, y: 2 });
 });
 
 test("a removed element comes back", () => {

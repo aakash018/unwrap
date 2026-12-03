@@ -2,7 +2,7 @@
 // undo"). Wraps a reducer so it remembers the pages before (and, after an
 // undo, after) the one being edited.
 //
-// State: { past: [page…], present: page, future: [page…], last: { key, at } }
+// State: { past: [page…], present: page, future: [page…], last: { key, time } }
 //
 // Two extra actions:
 //   { type: 'UNDO' }   back one step (the page as it was before the last change)
@@ -27,8 +27,9 @@ export const startHistory = (page) => ({ past: [], present: page, future: [], la
 // Changes that may join a run: what they change, as one string.
 const keyOf = (action) => (RUNS.has(action.type) ? `${action.type}:${action.id ?? ''}:${action.layout ?? ''}` : null);
 
-// `reducer(page, action)` with undo and redo. Actions may carry `at` (when, in
-// ms; the editor adds it), so a run is recognised.
+// `reducer(page, action)` with undo and redo. Actions may carry `time` (when,
+// in ms; the editor adds it), so a run is recognised. (Not `at`: ADD_BLOCK's
+// `at` is where the new element goes.)
 export function withHistory(reducer) {
   return function history(state, action) {
     const { past, present, future } = state;
@@ -49,13 +50,13 @@ export function withHistory(reducer) {
     if (action.type === 'SELECT_BLOCK') return { ...state, present: next };
 
     const key = keyOf(action);
-    const at = action.at ?? 0;
-    const joins = key && state.last?.key === key && at - state.last.at < RUN;
+    const time = action.time ?? 0;
+    const joins = key && state.last?.key === key && time - state.last.time < RUN;
     return {
       past: joins ? past : [...past, present].slice(-LIMIT),
       present: next,
       future: [],
-      last: key ? { key, at } : null,
+      last: key ? { key, time } : null,
     };
   };
 }

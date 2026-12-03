@@ -105,8 +105,8 @@ export default function Editor({ saved, onChange, previewUrl, channel, onHome, s
         const def = BLOCKS[blocks.find(({ id }) => id === action.id)?.type];
         if (def?.section && !window.confirm(`Remove "${def.label}"? Its words will be lost.`)) return;
       }
-      // (`at`: when, so a drag or a run of typing becomes one undo step)
-      change({ ...(action.type === 'UPDATE_FRAME' || action.type === 'ADD_BLOCK' ? { layout, ...action } : action), at: Date.now() });
+      // (`time`: when, so a drag or a run of typing becomes one undo step)
+      change({ ...(action.type === 'UPDATE_FRAME' || action.type === 'ADD_BLOCK' ? { layout, ...action } : action), time: Date.now() });
     },
     [blocks, layout],
   );
