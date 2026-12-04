@@ -8,6 +8,7 @@
 //   createProject(saved)      a new one → its id
 //   saveProject(id, saved)    its draft, again
 //   deleteProject(id)
+//   deleteProjects(ids)      several at once (Home's Yours, ticked)
 //   publishProject(id, code)  what people see becomes the draft → its link's slug
 //   openPublished(slug)       a published page, for anyone with the link
 //   noteOpened(slug)          someone opened it (not its own sender)
@@ -142,6 +143,13 @@ export async function saveProject(id: string, saved: Saved): Promise<void> {
 export async function deleteProject(id: string): Promise<void> {
   const supabase = await createSupabase();
   const { error } = await supabase.from("projects").delete().eq("id", id);
+  if (error) throw error;
+}
+
+export async function deleteProjects(ids: string[]): Promise<void> {
+  if (!ids.length) return;
+  const supabase = await createSupabase();
+  const { error } = await supabase.from("projects").delete().in("id", ids);
   if (error) throw error;
 }
 

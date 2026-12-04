@@ -4,7 +4,7 @@
 "use server";
 
 import type { Saved } from "@/engine/page/types";
-import { createProject, deleteProject, noteOpened, ProjectError, publishProject, saveProject } from "@/lib/project-store";
+import { createProject, deleteProject, deleteProjects, noteOpened, ProjectError, publishProject, saveProject } from "@/lib/project-store";
 import { isProjectId, shareUrl, type Kind } from "@/lib/projects";
 import { getUser } from "@/lib/user";
 
@@ -51,6 +51,19 @@ export async function removeProject(id: string): Promise<Result<object>> {
     return { ok: true };
   } catch (problem) {
     return problemOf(problem, "Deleting a project");
+  }
+}
+
+// Several at once (Home's Yours: the ticked rows). Only your own are ever
+// reached (the database's row-level security).
+export async function removeProjects(ids: string[]): Promise<Result<object>> {
+  if (!Array.isArray(ids) || !ids.length || ids.length > 500 || !ids.every((id) => typeof id === "string" && isProjectId(id))) return { ok: false, problem: "Nothing to delete." };
+  if (!(await getUser())) return SIGNED_OUT;
+  try {
+    await deleteProjects(ids);
+    return { ok: true };
+  } catch (problem) {
+    return problemOf(problem, "Deleting projects");
   }
 }
 

@@ -122,3 +122,43 @@ body:has([data-band]:not([data-band="phone"])) .page-progress {
 @media (prefers-reduced-motion: reduce) {
   .settle-in { animation: none; }
 }
+
+/* Home's seasonal ready-made (Mood.tsx): the ornament hanging from its cover
+   (components/home/limited/SeasonOrnament.tsx) swings back and forth all the
+   time, as if in a breeze: never quite the same swing twice in a cycle, and
+   never still. A little livelier on hover. Still with reduced motion. */
+@keyframes ornament-breeze {
+  0% { transform: rotate(-6deg); }
+  14% { transform: rotate(7deg); }
+  29% { transform: rotate(-4deg); }
+  45% { transform: rotate(8deg); }
+  61% { transform: rotate(-7deg); }
+  76% { transform: rotate(4deg); }
+  89% { transform: rotate(-3deg); }
+  100% { transform: rotate(-6deg); }
+}
+.ornament-sway {
+  transform-origin: 50% 0;
+  animation: ornament-breeze 7s ease-in-out infinite;
+}
+.group:hover .ornament-sway {
+  animation-duration: 4s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ornament-sway { animation: none; }
+}
+
+
+/* The tick box's little pop when ticked (Yours.tsx's Tick; the rest of its
+   look is Tailwind, in the component). Not with reduced motion. */
+@keyframes tick-pop {
+  0% { transform: scale(0.82); }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+.tick-pop {
+  animation: tick-pop 240ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tick-pop { animation: none; }
+}

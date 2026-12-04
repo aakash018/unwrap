@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { inSeason, startableNow, untilOf } from "./seasons.js";
+import { daysLeft, inSeason, startableNow, untilOf } from "./seasons.js";
 
 // noon in Nepal on that day (UTC+5:45)
 const nepal = (date: string) => Date.parse(`${date}T06:15:00Z`);
@@ -26,4 +26,12 @@ test("out of season, it can't be started, unless it's the one already chosen", (
   assert.deepEqual(startableNow(list, nepal("2027-03-10"), "xmas").map((one) => one.id), ["xmas", "love", "plain"]);
   assert.equal(untilOf(list[1]), "Until 1 Jan");
   assert.equal(untilOf(list[0]), "");
+});
+
+test("days left in a season, today counted", () => {
+  assert.equal(daysLeft("christmas", nepal("2026-12-04")), 29);
+  assert.equal(daysLeft("christmas", nepal("2026-12-31")), 2);
+  assert.equal(daysLeft("christmas", nepal("2027-01-01")), 1);
+  assert.equal(daysLeft("christmas", nepal("2027-01-02")), 0);
+  assert.equal(daysLeft("christmas", nepal("2027-06-01")), 0);
 });

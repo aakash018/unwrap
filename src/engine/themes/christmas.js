@@ -34,11 +34,18 @@
 //                        tap it as it comes down and it bursts into gold
 //   tap the chimney    – Santa's boots wiggle and slide down it, and then every
 //                        window in the lodge lights up
+//   tap the door       – it swings open, firelight spills out on the snow,
+//                        and a little bell rings; it shuts again after a while
+//   tap a window       – someone inside waves at you
+//   tap the roof       – the snow on it slides off the eave and thumps down,
+//                        leaving that side bare: dark shingles, which slowly
+//                        snow over again (half a minute)
 //   tap the tree       – its lights run up it in a wave, and the star flares
 //   tap the star       – "21 sleeps till Christmas", in gold (on the day: Merry
 //                        Christmas!)
 //   tap a present      – its bow bursts into gold
 //   tap the snowfield  – three taps build a snowman (in a Dhaka topi), who waves
+//                        (only on open snow: not on the lodge, tree or lamps)
 //   catch snowflakes   – ten, and the snow turns gold for a while
 //   drag through the snow – it swirls round your finger
 //   every hidden message found (celebrate) – the whole of Jingle Bells plays,
@@ -85,7 +92,7 @@ function crimsonSky(ctx, w, y0, y1, h) {
   });
   // stars, gold, more near the top
   const r = seeded(213);
-  for (let i = 0; i < ((y1 - y0) * w) / 2600; i++) {
+  for (let i = 0; i < ((y1 - y0) * w) / 9000; i++) { // (few: founder, 5 Dec 2026, "too many dots")
     const y = y0 + r() * (y1 - y0);
     if (r() > (y < TOP ? 1 : 0.4)) continue;
     const x = r() * w;
@@ -129,7 +136,7 @@ function crimsonSky(ctx, w, y0, y1, h) {
 // Far snow, painted once: soft pale specks down the page.
 function farSnow(ctx, area, w) {
   const r = seeded(223);
-  for (let i = 0; i < ((area.y1 - area.y0) * w) / 1600; i++) {
+  for (let i = 0; i < ((area.y1 - area.y0) * w) / 7000; i++) {
     ctx.fillStyle = `rgba(255, 240, 232, ${0.12 + r() * 0.22})`;
     ctx.beginPath();
     ctx.arc(r() * w, area.y0 + r() * (area.y1 - area.y0), 0.6 + r() * 1.1, 0, Math.PI * 2);
@@ -771,6 +778,10 @@ const flakeSprite = (size, soft, gold = false) =>
 // Print the lokta paper into a canvas that's just been painted.
 const print = (ctx) => printOnPaper(ctx.canvas, ctx.getTransform().a, PAPER);
 
+// The painters, for other pictures made with this theme's art (Home's
+// Christmas banner: themes/christmasBanner.js).
+export const art = { pine, bough, bauble, lodge, snowfield, prayerFlags, SNOW, BAUBLES, LIGHT };
+
 export default {
   id: 'christmas',
   label: 'Christmas',
@@ -808,7 +819,7 @@ export default {
     const moon = moonOf(W);
     // snow, in the part of the page on screen (x page px; y 0 … 1 down the view)
     const view = { top: 0, height: 844 };
-    const flakes = Array.from({ length: Math.round(Math.min(160, (W * 844) / 4200)) }, () => ({
+    const flakes = Array.from({ length: Math.round(Math.min(95, (W * 844) / 7000)) }, () => ({
       x: rand(0, W),
       y: rand(0, 1),
       size: Math.random() < 0.08 ? 4 : Math.random() < 0.4 ? 2 : 1.4,
@@ -835,6 +846,10 @@ export default {
     const notes = []; // gold music notes floating off the baubles
     const drops = []; // presents falling on parachutes { x, y, color, silk, age, sway }
     const snowmen = []; // { x, y (its foot), stage 1 … 4, age }
+    let door = -1; // seconds since the lodge's door was opened (-1: shut)
+    const waving = [-1, -1]; // seconds since someone came to each window to wave
+    const clumps = []; // snow sliding off the roof { x, y, vx, vy, r, floor }
+    const bare = [0, 0]; // how bare each side of the roof is (left, right): 1 just slid off, 0 snowed over
 
     const startFlight = (isLow = false) => {
       if (flight >= 0) return;
@@ -930,6 +945,15 @@ export default {
         for (const n of notes) n.age += dt;
         for (const d of drops) d.age += dt;
         for (const m of snowmen) m.age += dt;
+        if (door >= 0) door = door > 7 ? -1 : door + dt;
+        waving.forEach((t, i) => (waving[i] = t < 0 || t > 3.6 ? -1 : t + dt));
+        for (let i = 0; i < 2; i++) bare[i] = Math.max(0, bare[i] - dt / 30); // (snowing over again)
+        for (const c of clumps) {
+          c.vy += 420 * dt;
+          c.x += c.vx * dt;
+          c.y += c.vy * dt;
+        }
+        for (let i = clumps.length - 1; i >= 0; i--) if (clumps[i].y > clumps[i].floor) clumps.splice(i, 1);
         for (const [list, life] of [[smoke, 7], [notes, 2.4], [drops, 14]]) for (let i = list.length - 1; i >= 0; i--) if (list[i].age > life) list.splice(i, 1);
         for (let i = sparks.length - 1; i >= 0; i--) if (sparks[i].age > sparks[i].life) sparks.splice(i, 1);
       },
@@ -976,6 +1000,32 @@ export default {
           if (boots < 0) boots = 0;
           return;
         }
+        // the lodge: its door, its windows, its roof (in the lodge's own px)
+        const l = e.lodge;
+        const [lx, ly] = [(x - l.x) / l.k, (y - l.foot) / l.k];
+        if (lx > -16 && lx < 22 && ly > -74 && ly < 4) {
+          if (door < 0 || door > 5) {
+            door = 0;
+            chime(9);
+          }
+          return;
+        }
+        const pane = [-62, 32].findIndex((wx) => lx > wx - 6 && lx < wx + 36 && ly > -92 && ly < -42);
+        if (pane >= 0) {
+          if (waving[pane] < 0) waving[pane] = 0;
+          return;
+        }
+        if (ly > -180 && ly < -88 && Math.abs(lx) < (128 * (ly + 180)) / 80) {
+          // the snow slides off the side that was tapped
+          const side = lx < 0 ? -1 : 1;
+          const snow = 1 - bare[side < 0 ? 0 : 1]; // (only what's there to slide)
+          bare[side < 0 ? 0 : 1] = 1;
+          for (let i = 0; i < Math.round(4 + 22 * snow); i++) {
+            const along = rand(0.15, 1);
+            clumps.push({ x: l.x + side * (20 + along * 104) * l.k, y: l.foot + (-150 + along * 52) * l.k, vx: side * rand(30, 90), vy: rand(-20, 20), r: rand(2, 5.5) * l.k, floor: l.foot + rand(2, 22) * l.k });
+          }
+          return;
+        }
         if (Math.abs(x - t.x) < t.height * 0.36 && y < t.foot && y > t.foot - t.height) {
           wave = 0;
           return;
@@ -984,8 +1034,17 @@ export default {
           const px = t.x + dx * e.k;
           if (Math.abs(x - px) < (pw * e.k) / 2 + 6 && y > t.foot + 8 - ph * e.k - 22 && y < t.foot + 14) return burstGold(px, t.foot - ph * e.k - 6);
         }
-        // the snowfield: build a snowman (tap near one to add to it)
-        if (y > e.field + 30 && y < world.height - 10) {
+        // the snowfield: build a snowman (tap near one to add to it). Only on
+        // open snow: not in front of the lodge, the tree, the lamp post or the
+        // lanterns (founder, 4 Dec 2026: one was built in the lodge's window)
+        const open =
+          y > e.field + 40 &&
+          y < world.height - 10 &&
+          !(Math.abs(x - l.x) < 150 * l.k && y < l.foot + 40) &&
+          !(Math.abs(x - t.x) < t.height * 0.45 + 30 && y < t.foot + 50) &&
+          !(Math.abs(x - e.post.x) < 30 && y < e.post.foot + 50) &&
+          !e.lanterns.some(([fx, ly]) => Math.abs(x - W * fx) < 30 && y > ly - 60 && y < ly + 50);
+        if (open) {
           const near = snowmen.find((m) => m.stage < 4 && Math.abs(m.x - x) < 50 && Math.abs(m.y - y) < 60);
           if (near) {
             near.stage += 1;
@@ -1166,6 +1225,146 @@ export default {
               ctx.fillStyle = `rgba(255, 246, 210, ${0.8 * lit})`;
               ctx.fillRect(wdw.x, wdw.y, wdw.w, wdw.h);
             }
+          }
+          // a side of the roof the snow slid off: dark shingles, a lip of snow
+          // left at the ridge, and new snow settling on it until it's white again
+          bare.forEach((b, i) => {
+            if (b <= 0) return;
+            const side = i ? 1 : -1;
+            const r = seeded(613 + i);
+            // the bare patch, in the lodge's px: under the ridge's lip, down to the eave
+            const along = (u, inset) => [side * (124 * u - inset * 0.6), -176 + 76 * u + inset];
+            const patch = [];
+            for (let u = 0.06; u <= 0.93; u += 0.06) patch.push(along(u, 6 + r() * 3));
+            patch.push([side * (112 + r() * 3), -97 - r() * 2]);
+            for (let x = 104; x > 8; x -= 12) patch.push([side * x, -96 - r() * 3]);
+            // (up the middle, a little snow left where the two sides meet)
+            for (let y = -100; y > -164; y -= 16) patch.push([side * (3 + r() * 3), y]);
+            ctx.save();
+            ctx.translate(e.lodge.x, e.lodge.foot);
+            ctx.scale(e.lodge.k, e.lodge.k);
+            ctx.beginPath();
+            patch.forEach(([px, py], j) => (j ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+            ctx.closePath();
+            ctx.clip();
+            ctx.globalAlpha = Math.min(1, b * 1.8); // (the last of it fades as the snow closes over)
+            ctx.fillStyle = '#2A1712'; // (the gaps between shingles)
+            ctx.fillRect(-130, -180, 260, 90);
+            // rows of shingles, each a little different, every other row offset
+            const sr = seeded(641 + i);
+            for (let row = 0, y = -176; y < -94; row++, y += 6) {
+              for (let x = -130 + (row % 2) * 5.5; x < 130; x += 11) {
+                const tone = sr();
+                ctx.fillStyle = `rgb(${70 + tone * 26}, ${42 + tone * 16}, ${32 + tone * 10})`;
+                ctx.beginPath();
+                ctx.roundRect(x + 0.5, y + 0.5, 10, 6.2, [0, 0, 2.5, 2.5]);
+                ctx.fill();
+              }
+            }
+            // wet sheen where the snow was, lighter towards the ridge
+            const sheen = ctx.createLinearGradient(0, -176, 0, -96);
+            sheen.addColorStop(0, 'rgba(255, 236, 226, 0.16)');
+            sheen.addColorStop(1, 'rgba(255, 236, 226, 0.02)');
+            ctx.fillStyle = sheen;
+            ctx.fillRect(-130, -180, 260, 90);
+            // new snow settling on it: fine flecks, more of them, joining into a
+            // thin white layer as it fills in
+            ctx.globalAlpha = 1;
+            const fill = 1 - b;
+            ctx.fillStyle = `rgba(251, 247, 244, ${0.75 * fill ** 1.6})`;
+            ctx.fillRect(-130, -180, 260, 90);
+            ctx.fillStyle = '#FBF7F4';
+            const fr = seeded(631 + i);
+            for (let j = 0; j < 260; j++) {
+              const [fx, fy] = [side * (16 + fr() * 104), -172 + fr() * 78];
+              const size = 0.5 + fr() * 1.1;
+              if (fr() > fill * 1.25) continue;
+              ctx.beginPath();
+              ctx.arc(fx, fy, size * (0.6 + fill * 0.8), 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          });
+          // the lodge's door, open: firelight inside, and spilling on the snow
+          if (door >= 0) {
+            const o = Math.max(0, Math.min(1, door * 2.5, (7 - door) * 1.5));
+            const flicker = 0.85 + 0.15 * Math.sin(time * 13) * Math.sin(time * 7.3);
+            ctx.save();
+            ctx.translate(e.lodge.x, e.lodge.foot);
+            ctx.scale(e.lodge.k, e.lodge.k);
+            const spill = ctx.createLinearGradient(0, 0, 0, 46);
+            spill.addColorStop(0, `rgba(255, 200, 110, ${0.55 * o * flicker})`);
+            spill.addColorStop(1, 'rgba(255, 200, 110, 0)');
+            ctx.fillStyle = spill;
+            ctx.beginPath();
+            ctx.moveTo(-12, 0);
+            ctx.lineTo(18, 0);
+            ctx.lineTo(70, 46);
+            ctx.lineTo(-50, 46);
+            ctx.closePath();
+            ctx.fill();
+            const inside = ctx.createLinearGradient(0, -70, 0, 0);
+            inside.addColorStop(0, '#8A4A22');
+            inside.addColorStop(0.55, '#F2A550');
+            inside.addColorStop(1, '#FFD98E');
+            ctx.globalAlpha = o;
+            ctx.fillStyle = inside;
+            ctx.fillRect(-12, -70, 30, 70);
+            ctx.globalAlpha = 1;
+            // the door itself, swung in on its hinge (narrower as it opens)
+            const wide = 30 * (1 - 0.82 * o);
+            ctx.fillStyle = '#2E1A12';
+            ctx.beginPath();
+            ctx.moveTo(-12, -70);
+            ctx.lineTo(-12 + wide, -70 - 4 * o);
+            ctx.lineTo(-12 + wide, 4 * o);
+            ctx.lineTo(-12, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+            stamp(ctx, glow(Math.round(40 * e.lodge.k), '255, 200, 120'), e.lodge.x + 3 * e.lodge.k, e.lodge.foot - 30 * e.lodge.k, { alpha: 0.7 * o * flicker });
+          }
+          // someone at a window, waving
+          waving.forEach((t, i) => {
+            if (t < 0) return;
+            const wx = [-62, 32][i];
+            const o = Math.max(0, Math.min(1, t * 3, (3.6 - t) * 3));
+            const rise = (1 - Math.min(1, t * 2.5)) * 14; // (stepping up to the glass)
+            ctx.save();
+            ctx.translate(e.lodge.x, e.lodge.foot);
+            ctx.scale(e.lodge.k, e.lodge.k);
+            ctx.beginPath();
+            ctx.rect(wx + 1.5, -84.5, 27, 35);
+            ctx.clip();
+            ctx.globalAlpha = 0.8 * o;
+            ctx.fillStyle = '#5A2A16';
+            ctx.beginPath();
+            ctx.arc(wx + 13, -66 + rise, 5.5, 0, Math.PI * 2); // head
+            ctx.ellipse(wx + 13, -50 + rise, 11, 9, 0, 0, Math.PI * 2); // shoulders
+            ctx.fill();
+            // the waving arm
+            const swing = Math.sin(t * 9) * 0.45;
+            ctx.strokeStyle = '#5A2A16';
+            ctx.lineWidth = 3.4;
+            ctx.lineCap = 'round';
+            const [ex, ey] = [wx + 21, -56 + rise];
+            const [hx, hy] = [ex + Math.sin(0.35 + swing) * 12, ey - Math.cos(0.35 + swing) * 12];
+            ctx.beginPath();
+            ctx.moveTo(ex - 2, ey + 4);
+            ctx.lineTo(ex, ey);
+            ctx.lineTo(hx, hy);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(hx, hy, 2.6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          });
+          // snow sliding off the roof
+          ctx.fillStyle = '#FBF7F4';
+          for (const c of clumps) {
+            ctx.beginPath();
+            ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+            ctx.fill();
           }
           // Santa's boots in the chimney, wiggling, then gone
           if (boots >= 0 && boots < 2.4) {

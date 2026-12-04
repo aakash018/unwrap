@@ -7,11 +7,14 @@
 // on the right the special days coming up. On a phone the right side goes
 // under. (30 Nov 2026, to look more professional: the band ends above the
 // cards, fewer text sizes, and "Start something new" is gone: it repeated the
-// two buttons at the top.)
+// two buttons at the top.) In a season, a limited-time banner sits under the
+// greeting, above the cards, and the band may have the season's own look
+// (components/home/limited: easy to add or pull).
 
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import Banner from "@/components/home/Banner";
+import { limitedNow } from "@/components/home/limited";
 import ComingUp from "@/components/home/ComingUp";
 import Mood, { type MoodOf } from "@/components/home/Mood";
 import MoveDrafts from "@/components/home/MoveDrafts";
@@ -84,7 +87,7 @@ function giftsForToday(days: SpecialDay[], cards: ((Invitation | Gift) & Opens)[
   return gifts;
 }
 
-export default async function HomePage() {
+export default async function HomePage({ searchParams }: PageProps<"/home">) {
   const user = await requireUser("/home");
   const now = today();
   const [projects, days] = await Promise.all([listProjects(), listSpecialDays()]);
@@ -93,10 +96,13 @@ export default async function HomePage() {
   const cards = projects.map((one) => ({ ...asCard(one, now), replies: replies.get(one.id) }));
   const mood = moodOf(cards, new Map(projects.map((one) => [one.id, one.publishedAt])));
   const name = firstName(user.name);
+  const shown = (await searchParams).banner; // (?banner=christmas: one, before its season)
+  const limited = limitedNow(typeof shown === "string" ? shown : undefined);
+  const Band = limited?.Band ?? Banner; // (the season's own band, or the lanterns)
 
   return (
     <NotYetProvider>
-      <Banner {...HOME_BAND} />
+      <Band {...HOME_BAND} />
       <main className="mx-auto max-w-[1200px] px-5 pt-9 pb-24 sm:px-8 sm:pt-10">
         <div className="flex flex-wrap items-end justify-between gap-5 text-white">
           <div>
@@ -114,7 +120,13 @@ export default async function HomePage() {
           </div>
         </div>
 
-        <div className={`${BELOW_BAND} flex flex-wrap items-start gap-6`}>
+        {limited?.Banner && (
+          <div className={`${BELOW_BAND} settle-in`}>
+            <limited.Banner name={name} daysLeft={limited.daysLeft} />
+          </div>
+        )}
+
+        <div className={`${limited?.Banner ? "mt-6" : BELOW_BAND} flex flex-wrap items-start gap-6`}>
           <div className="flex min-w-0 flex-[999_1_600px] flex-col gap-6">
             <MoveDrafts owner={user.id} />
             {/* (settle-in: the cards rise into place one after another, globals.css) */}

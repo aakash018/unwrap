@@ -17,9 +17,15 @@
 // screens instead (meta.className). Column widths are fixed (give the narrow
 // columns a width, "w-32"): the rest goes to the columns without one, whose
 // long words are cut short with "…".
+// Rows can be ticked (`selection` + `onSelectionChange`, by row id): give it a
+// column that shows a tick box (`row.getIsSelected()`, `row.toggleSelected`;
+// in the header `table.getIsAllRowsSelected()`, `table.toggleAllRowsSelected`).
+// A ticked row is tinted. `edge`: the room at the row's two ends (Tailwind
+// classes for the first and last cells), so a table can reach its card's edges
+// with its words still lined up inside (Yours.tsx).
 "use client";
 
-import { flexRender, getCoreRowModel, getSortedRowModel, useReactTable, type ColumnDef, type RowData, type SortingState } from "@tanstack/react-table";
+import { flexRender, getCoreRowModel, getSortedRowModel, useReactTable, type ColumnDef, type RowData, type RowSelectionState, type SortingState } from "@tanstack/react-table";
 import { useState, type MouseEvent, type ReactNode } from "react";
 
 declare module "@tanstack/react-table" {
@@ -39,10 +45,13 @@ type Props<T> = {
   initialSort?: SortingState;
   pageSize?: number;
   empty?: ReactNode;
+  selection?: RowSelectionState;
+  onSelectionChange?: (selection: RowSelectionState) => void;
+  edge?: string;
 };
 
 // a click on a link, button or menu inside the row is that thing's, not the row's
-const fromInside = (event: MouseEvent) => (event.target as HTMLElement).closest("a, button, input, dialog, [role=menu]") !== null;
+const fromInside = (event: MouseEvent) => (event.target as HTMLElement).closest("a, button, input, label, dialog, [role=menu]") !== null;
 
 function SortMark({ dir }: { dir: false | "asc" | "desc" }) {
   return (
@@ -52,7 +61,7 @@ function SortMark({ dir }: { dir: false | "asc" | "desc" }) {
   );
 }
 
-export default function DataTable<T>({ data, columns, getRowId, onRowClick, initialSort = [], pageSize, empty }: Props<T>) {
+export default function DataTable<T>({ data, columns, getRowId, onRowClick, initialSort = [], pageSize, empty, selection, onSelectionChange, edge = "first:pl-0 last:pr-0" }: Props<T>) {
   "use no memo"; // (TanStack Table keeps its own state: React's compiler must leave it alone)
   const [sorting, setSorting] = useState<SortingState>(initialSort);
   const [all, setAll] = useState(false);
@@ -60,8 +69,10 @@ export default function DataTable<T>({ data, columns, getRowId, onRowClick, init
   const table = useReactTable({
     data,
     columns,
-    state: { sorting },
+    state: { sorting, rowSelection: selection ?? {} },
     onSortingChange: setSorting,
+    enableRowSelection: Boolean(onSelectionChange),
+    onRowSelectionChange: (change) => onSelectionChange?.(typeof change === "function" ? change(selection ?? {}) : change),
     getRowId: getRowId ? (row) => getRowId(row) : undefined,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
@@ -88,7 +99,7 @@ export default function DataTable<T>({ data, columns, getRowId, onRowClick, init
                       key={header.id}
                       scope="col"
                       aria-sort={dir === "asc" ? "ascending" : dir === "desc" ? "descending" : undefined}
-                      className={`h-10 px-3 text-[12px] font-medium whitespace-nowrap text-soft first:pl-0 last:pr-0 ${meta?.className ?? ""}`}
+                      className={`h-10 px-3 text-[12px] font-medium whitespace-nowrap text-soft ${edge} ${meta?.className ?? ""}`}
                     >
                       {meta?.label && !words ? <span className="sr-only">{meta.label}</span> : null}
                       {sortable ? (
@@ -110,10 +121,10 @@ export default function DataTable<T>({ data, columns, getRowId, onRowClick, init
               <tr
                 key={row.id}
                 onClick={onRowClick ? (event) => !fromInside(event) && onRowClick(row.original) : undefined}
-                className={`border-b border-line/70 transition-colors last:border-0 ${onRowClick ? "cursor-pointer hover:bg-canvas/70" : ""}`}
+                className={`border-b border-line/70 transition-colors last:border-0 ${row.getIsSelected() ? "bg-canvas" : ""} ${onRowClick ? "cursor-pointer hover:bg-canvas/70" : ""}`}
               >
                 {row.getVisibleCells().map((cell) => (
-                  <td key={cell.id} className={`h-[68px] px-3 align-middle first:pl-0 last:pr-0 ${cell.column.columnDef.meta?.className ?? ""}`}>
+                  <td key={cell.id} className={`h-[68px] px-3 align-middle ${edge} ${cell.column.columnDef.meta?.className ?? ""}`}>
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </td>
                 ))}

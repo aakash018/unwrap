@@ -3,3 +3,4 @@ export const SEASONS: Record<string, { from: [number, number]; to: [number, numb
 export function inSeason(id: string, now?: number): boolean;
 export function startableNow<T extends { id: string; season?: string }>(list: T[], now?: number, keep?: string | null): T[];
 export function untilOf(one: { season?: string } | null | undefined): string;
+export function daysLeft(id: string, now?: number): number;

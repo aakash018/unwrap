@@ -5,7 +5,7 @@
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-wine";
 // (pressed: it gives a little, 98%, like a real button)
-const BASE = `inline-flex h-10 cursor-pointer items-center justify-center rounded-lg px-5 text-[15px] font-medium whitespace-nowrap transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS}`;
+export const BASE = `inline-flex h-10 cursor-pointer items-center justify-center rounded-lg px-5 text-[15px] font-medium whitespace-nowrap transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS}`;
 
 export const PRIMARY = `${BASE} bg-ink text-white hover:bg-ink/85`;
 export const SECONDARY = `${BASE} border border-line bg-white hover:bg-hover`;

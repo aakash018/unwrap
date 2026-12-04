@@ -1,5 +1,9 @@
-// "New gift": say who it's for, choose a ready-made gift (three cards, a tick
-// on the chosen one) or just a theme (a small row under them), and start. Laid
+// "New gift": say who it's for, choose a ready-made gift (a row of cards,
+// each named only by its occasion, a tick on the chosen one) or, folded away under
+// "Or start blank on a theme", just a theme; and start. (Founder, 4 Dec 2026:
+// with more themes it looked cluttered, and every theme but Plain already has
+// a ready-made on it, so the themes no longer show by default; a seasonal
+// one wears its end date as an ornament, like on Home.) Laid
 // out like the new invitation box (Claude Design canvas "Unwrap dashboard").
 // Its button can be anything (`children`, `className`), and it can open with
 // who it's for and what to start from already chosen (`preset`: "Make
@@ -14,7 +18,8 @@ import { COVERS } from "@/covers";
 import type { ReadyMadeId, ThemeId } from "@/engine/page/types";
 import { startProject } from "@/app/projects/actions";
 import { editUrl, READY_MADE, THEMES } from "@/lib/projects";
-import { startableNow, untilOf } from "@/engine/page/seasons";
+import { startableNow } from "@/engine/page/seasons";
+import SeasonOrnament from "./limited/SeasonOrnament";
 import Dialog, { DialogFooter } from "./Dialog";
 import { INPUT, PRIMARY } from "./styles";
 
@@ -89,8 +94,8 @@ export default function NewGift({ name, children, className, preset }: Props) {
 
             <fieldset className="mt-6">
               <legend className={LABEL}>Start from a ready-made gift</legend>
-              {/* (one row on a computer, however many there are now: a seasonal one joins them) */}
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-[repeat(var(--n),minmax(0,1fr))] sm:gap-3" style={{ "--n": startableNow(READY_MADE).length } as CSSProperties}>
+              {/* (one row on a computer; with more than fit, it scrolls sideways) */}
+              <div className="-mx-1 grid grid-cols-2 gap-2.5 px-1 pt-1 pb-2 sm:grid-flow-col sm:auto-cols-[minmax(108px,1fr)] sm:grid-cols-none sm:gap-3 sm:overflow-x-auto">
                 {startableNow(READY_MADE).map(({ id, name, note, season }, i) => (
                   <label key={id} className="group relative cursor-pointer">
                     <input type="radio" name="start" value={`ready:${id}`} defaultChecked={preset?.start ? preset.start === `ready:${id}` : i === 0} className="peer sr-only" />
@@ -98,36 +103,46 @@ export default function NewGift({ name, children, className, preset }: Props) {
                       <span className="relative block h-24 overflow-hidden rounded-md sm:h-32">
                         {COVERS[id] && <Image src={COVERS[id]} alt="" fill sizes="14rem" placeholder="blur" className="object-cover object-[center_40%] transition-transform duration-500 group-hover:scale-[1.03]" />}
                       </span>
-                      <span className="block px-1.5 pt-2.5 pb-1.5 sm:px-2">
-                        <span className="block text-sm leading-snug font-semibold">{name}</span>
-                        <span className="mt-0.5 block text-[13px] text-soft">
-                          {occasion(note)}
-                          {season && <span className="text-wine"> · {untilOf({ season })}</span>}
-                        </span>
+                      <span className="block truncate px-1.5 pt-2 pb-1 text-sm leading-snug font-semibold sm:px-2" title={name}>
+                        {occasion(note)}
                       </span>
                     </span>
+                    {season && (
+                      <span className="pointer-events-none absolute top-1.5 left-1.5 block h-24 w-[calc(100%-12px)] sm:h-32">
+                        <SeasonOrnament season={season} small />
+                      </span>
+                    )}
                     <Tick />
                   </label>
                 ))}
               </div>
             </fieldset>
 
-            <fieldset className="mt-6">
-              <legend className={LABEL}>Or make it yourself, on a theme</legend>
-              <div className="grid grid-cols-3 gap-2 sm:grid-cols-[repeat(var(--n),minmax(0,1fr))]" style={{ "--n": startableNow(THEMES).length } as CSSProperties}>
-                {startableNow(THEMES).map(({ id, name }) => (
-                  <label key={id} className="group relative cursor-pointer">
-                    <input type="radio" name="start" value={`theme:${id}`} defaultChecked={preset?.start === `theme:${id}`} className="peer sr-only" />
-                    <span className={`${CHOICE} rounded-lg! p-1!`}>
-                      <span className="relative block h-11 overflow-hidden rounded-lg bg-[#fbf7f0] ring-1 ring-ink/5 ring-inset sm:h-14">
-                        {COVERS[id] && <Image src={COVERS[id]} alt="" fill sizes="8rem" className="object-cover object-[center_30%]" />}
+            {/* the themes, folded away: every one but Plain has a ready-made above */}
+            <details className="group/themes mt-4" open={preset?.start?.startsWith("theme:")}>
+              <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded text-[13px] font-medium text-soft transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-wine [&::-webkit-details-marker]:hidden">
+                Or start blank on a theme
+                <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden className="transition-transform group-open/themes:rotate-90">
+                  <path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </summary>
+              <fieldset className="mt-3">
+                <legend className="sr-only">A theme to start blank on</legend>
+                <div className="grid grid-cols-3 gap-2 sm:grid-cols-[repeat(var(--n),minmax(0,1fr))]" style={{ "--n": startableNow(THEMES).length } as CSSProperties}>
+                  {startableNow(THEMES).map(({ id, name }) => (
+                    <label key={id} className="group relative cursor-pointer">
+                      <input type="radio" name="start" value={`theme:${id}`} defaultChecked={preset?.start === `theme:${id}`} className="peer sr-only" />
+                      <span className={`${CHOICE} rounded-lg! p-1!`}>
+                        <span className="relative block h-10 overflow-hidden rounded-md bg-[#fbf7f0] ring-1 ring-ink/5 ring-inset">
+                          {COVERS[id] && <Image src={COVERS[id]} alt="" fill sizes="8rem" className="object-cover object-[center_30%]" />}
+                        </span>
+                        <span className="block truncate px-1 pt-1 text-center text-xs font-medium">{name}</span>
                       </span>
-                      <span className="block truncate px-1 pt-1.5 pb-0.5 text-center text-xs font-medium sm:text-[13px]">{name}</span>
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            </details>
           </div>
 
           <DialogFooter note="Saved as a draft until you send it." problem={state === "failed" ? "That didn't work. Please try again." : undefined}>

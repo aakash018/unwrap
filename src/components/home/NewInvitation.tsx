@@ -15,8 +15,8 @@ import { COVERS } from "@/covers";
 import Dialog, { DialogFooter } from "./Dialog";
 import { INPUT, PRIMARY } from "./styles";
 
-// (its button can be anything: `children`, `className`)
-export default function NewInvitation({ children, className }: { children?: ReactNode; className?: string }) {
+// (its button can be anything: `children`, `className`; `preset`: open with that template chosen)
+export default function NewInvitation({ children, className, preset }: { children?: ReactNode; className?: string; preset?: TemplateId }) {
   const box = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   const [state, setState] = useState<"" | "starting" | "failed">("");
@@ -54,7 +54,7 @@ export default function NewInvitation({ children, className }: { children?: Reac
               <legend className="sr-only">Template</legend>
               {TEMPLATES.map(({ id, name, note }, i) => (
                 <label key={id} className="group relative cursor-pointer">
-                  <input type="radio" name="template" value={id} defaultChecked={i === 0} className="peer sr-only" />
+                  <input type="radio" name="template" value={id} defaultChecked={preset ? id === preset : i === 0} className="peer sr-only" />
                   <span className="block h-full rounded-[10px] border border-line/80 bg-white p-1.5 transition-shadow peer-checked:border-ink peer-checked:shadow-[0_0_0_1px_var(--color-ink)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-wine">
                     <span className="relative block h-28 overflow-hidden rounded-md sm:h-[168px]">
                       {COVERS[id] && (

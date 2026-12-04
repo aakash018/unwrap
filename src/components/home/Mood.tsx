@@ -18,11 +18,13 @@ import Link from "next/link";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import type { ReadyMadeId, TemplateId, ThemeId } from "@/engine/page/types";
 import { fromToday, longDate, today } from "@/lib/dates";
-import { detailsUrl, editUrl, READY_MADE, repliesUrl, shareUrl, type Gift, type Invitation } from "@/lib/projects";
-import { startableNow, untilOf } from "@/engine/page/seasons";
+import { detailsUrl, editUrl, READY_MADE, repliesUrl, shareUrl, TEMPLATES, type Gift, type Invitation } from "@/lib/projects";
+import { startableNow } from "@/engine/page/seasons";
+import SeasonOrnament from "./limited/SeasonOrnament";
 import StatusMark from "../StatusMark";
 import Cover from "./Cover";
 import NewGift from "./NewGift";
+import NewInvitation from "./NewInvitation";
 import type { Opens } from "./YoursMenu";
 import AddDay from "./AddDay";
 import { CARD, CARD_PAD, CARD_TITLE, PICTURE, PRIMARY, SECONDARY } from "./styles";
@@ -205,14 +207,16 @@ export default function Mood({ mood, name }: { mood: MoodOf; name: string }) {
   }
 
   // Nothing out (founder, 1 Dec 2026: its buttons repeated "New gift" and
-  // "Wedding invitation" just above): the three ready-made gifts are the
-  // buttons, each opening New gift with it chosen, and one quiet way to
+  // "Wedding invitation" just above): the ready-made gifts are the buttons,
+  // each opening New gift with it chosen; under them the two wedding
+  // invitations, as cards like the gifts', each opening New invitation with it chosen (founder, 5 Dec
+  // 2026: Home "feels like it's only made for gifts"); and one quiet way to
   // remember a day, which brings Home back to life before it comes round.
   return (
     <Hero
       status={<StatusMark tone="quiet">Nothing out right now</StatusMark>}
-      title="Who deserves a little surprise?"
-      words="Pick one to start. Make it yours in about ten minutes, and they keep it forever."
+      title="What would you like to make?"
+      words="A gift they open from one link, or an invitation for your whole wedding. Make it yours in about ten minutes."
       actions={
         <AddDay className="group inline-flex cursor-pointer items-center gap-1.5 text-[14px] font-medium text-wine hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-wine">
           Remember a birthday or anniversary
@@ -222,21 +226,39 @@ export default function Mood({ mood, name }: { mood: MoodOf; name: string }) {
         </AddDay>
       }
       below={
-        // (as many columns as there are ready-made gifts; two a row on a phone)
-        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-[repeat(var(--n),minmax(0,1fr))]" style={{ "--n": startableNow(READY_MADE).length } as CSSProperties}>
-          {startableNow(READY_MADE).map(({ id, name: title, note, season }) => (
-            <NewGift key={id} name={name} preset={{ start: `ready:${id}` }} className="group cursor-pointer rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-wine">
-              <span className={`block ${PICTURE} transition-transform duration-300 group-hover:-translate-y-1`}>
-                <Cover of={id} sizes="(min-width: 640px) 180px, 45vw" />
-              </span>
-              <span className="mt-3 block text-[14px] leading-snug font-medium">{title}</span>
-              <span className="mt-0.5 block text-[13px] text-soft">
-                {note.split(".")[0]}
-                {season && <span className="text-wine"> · {untilOf({ season })}</span>}
-              </span>
-            </NewGift>
-          ))}
-        </div>
+        <>
+          <p className="mt-6 text-[13px] font-medium text-soft">A gift</p>
+          {/* (as many columns as there are ready-made gifts; two a row on a phone) */}
+          <div className="mt-2.5 grid grid-cols-2 gap-4 sm:grid-cols-[repeat(var(--n),minmax(0,1fr))]" style={{ "--n": startableNow(READY_MADE).length } as CSSProperties}>
+            {startableNow(READY_MADE).map(({ id, name: title, note, season }) => (
+              <NewGift key={id} name={name} preset={{ start: `ready:${id}` }} className="group flex cursor-pointer flex-col justify-start rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-wine">
+                {/* a seasonal one has how long it's on hanging from it as an ornament */}
+                <span className="relative block transition-transform duration-300 group-hover:-translate-y-1">
+                  <span className={`relative block ${PICTURE}`}>
+                    <Cover of={id} sizes="(min-width: 640px) 180px, 45vw" />
+                  </span>
+                  {season && <SeasonOrnament season={season} />}
+                </span>
+                <span className="mt-3 block text-[14px] leading-snug font-medium">{title}</span>
+                <span className="mt-0.5 block text-[13px] text-soft">{note.split(".")[0]}</span>
+              </NewGift>
+            ))}
+          </div>
+
+          <p className="mt-8 text-[13px] font-medium text-soft">A wedding invitation</p>
+          {/* the weddings: cards just like the gifts' (same cover, same size, same columns) */}
+          <div className="mt-2.5 grid grid-cols-2 gap-4 sm:grid-cols-[repeat(var(--n),minmax(0,1fr))]" style={{ "--n": startableNow(READY_MADE).length } as CSSProperties}>
+            {TEMPLATES.map(({ id, name: title, note }) => (
+              <NewInvitation key={id} preset={id} className="group flex cursor-pointer flex-col justify-start rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-wine">
+                <span className={`block transition-transform duration-300 group-hover:-translate-y-1 ${PICTURE}`}>
+                  <Cover of={id} sizes="(min-width: 640px) 180px, 45vw" />
+                </span>
+                <span className="mt-3 block text-[14px] leading-snug font-medium">{title.replace("Wedding", "wedding")}</span>
+                <span className="mt-0.5 block text-[13px] text-soft">{note}</span>
+              </NewInvitation>
+            ))}
+          </div>
+        </>
       }
     />
   );

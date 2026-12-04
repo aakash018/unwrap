@@ -198,6 +198,12 @@ Read `README.md` for setup and the folder map.
     Test phones through a hosted address, not over Wi-Fi.
   - New ids come from `utils/newId.js` (crypto.randomUUID is missing on http).
   - ESLint has lighter rules there, but `no-undef` is an error.
+- **Editor's page length:** a gift's theme is drawn only as long as the gift
+  really is (`giftHeight` in Canvas.jsx: GiftPage's rule, 80 px under the last
+  element), so a theme's last scene sits where the receiver will see it
+  (founder, 4 Dec 2026: the last line was on the snow in the gift but over the
+  trees in the editor). The spare room under it, for dragging things lower, is
+  hatched and says "The gift ends here".
 - **Editor:** private, computers only. `engine/Editor.jsx` loads and saves
   nothing itself; `components/editor/Edit.tsx` gives it a page and saves every
   change half a second later, through a server action (`app/projects/actions.ts`
@@ -303,9 +309,13 @@ Read `README.md` for setup and the folder map.
   all… no fun easter eggs"): the corner baubles are live and each tap swings
   one and chimes the next note of Jingle Bells (`chime.js` JINGLE, like
   Birthday's bulbs); tap Santa for a present on a parachute (tap it: gold);
-  the chimney (his boots go down it, then the windows light); the star
-  ("22 sleeps till Christmas", Nepal's date); the snowfield (three taps build
-  a snowman in a Dhaka topi); catch ten snowflakes (gold snow). All secrets
+  the chimney (his boots go down it, then the windows light); the lodge
+  (founder, 4 Dec 2026: it looked tappable but wasn't): its door swings open,
+  firelight spills on the snow and a bell rings; someone waves from a window;
+  the roof's snow slides off the eave, leaving that side bare (staggered
+  shingles) until new snow settles over it again, in about half a minute; the star ("22 sleeps till Christmas",
+  Nepal's date); open snow (three taps build a snowman in a Dhaka topi; never
+  on the lodge, tree, lamp post or lanterns); catch ten snowflakes (gold snow). All secrets
   found: the whole song with the lights in time, Santa low over the lodge,
   presents on parachutes. Its ready-made is "A snowy night for you"
   (`ready-made/christmas.js`, id `christmas-night`), laid out around surprises
@@ -325,12 +335,54 @@ Read `README.md` for setup and the folder map.
   sender's line unfolds on a slip). Both are rendered by the gift box's path
   tracer: `tools/presents/christmas.h`, `bake-christmas.sh` (a few minutes),
   `sheets-christmas.mjs` → `public/presents/snow-globe.webp`, `cracker*.webp`.
+- **Limited-time banners on Home** (`components/home/limited`; founder,
+  4 Dec 2026: more limited-time things are coming, and each banner must be
+  easy to pull and replace): a card under the greeting, above the cards,
+  showing the first banner on the list in `limited/index.ts` whose season is
+  on (`seasons.js`; `daysLeft` gives "29 days left"). No banner in season →
+  no card, Home as before. Add one: a component in that folder (gets the
+  first name and days left) + a line; pull one: delete its line. See one
+  before its season: `/home?banner=<id>`. The Christmas one
+  (`ChristmasBanner.tsx`) is painted live with the Christmas theme's own art
+  (`engine/themes/christmasBanner.js`, using christmas.js's exported `art`):
+  red night, Himalaya, the tree and lodge on a snowy hill, boughs whose
+  baubles swing and chime Jingle Bells, falling snow; a fine gold frame;
+  "Make a Christmas gift" opens New gift on the Christmas ready-made. Words
+  beside the scene from 1024 px, above it below that. Kept small (founder,
+  5 Dec 2026: Home "feels like it's only made for gifts"): 240 px on a
+  laptop, just the "Limited edition · N days left" line, the title and the
+  buttons. And Home's start card ("What would you like to make?", Mood.tsx)
+  offers both: "A gift" (the ready-made covers) and "A wedding invitation"
+  (the two weddings as cards just like the gifts', each opening New
+  invitation with it chosen: `preset` on NewInvitation; wide crops of the
+  covers looked blurry and were dropped). (Making the नमस्ते band
+  itself the Christmas night was tried the same day; the founder found it
+  "way too much" and kept the card.) An entry may also give Home's top band a
+  look for its season (`Band`, same heights as Banner.tsx, drawn instead of
+  the lanterns; founder: "a custom theme for special occasions"); an entry can
+  have a banner, a band, or both. Christmas's band (`ChristmasBand.tsx`,
+  `engine/themes/christmasBand.js`) is only a touch: a deep wine-red painted
+  night on lokta paper, soft out-of-focus fairy lights where the lanterns
+  are, and a sparse snowfall. In Home's ready-made row (Mood.tsx), an
+  in-season ready-made's end date hangs from its cover as an ornament
+  (`limited/SeasonOrnament.tsx`: a cream gift tag on a gold thread, holly at
+  Christmas) that swings back and forth all the time, as if in a breeze
+  (`ornament-sway` in globals.css). (A gold glow behind the cover was tried and removed.)
 - **Seasons** (`engine/page/seasons.js`): a theme or ready-made with
   `season: 'christmas'` can only be STARTED in its window (Christmas: 1 Dec –
-  1 Jan, Nepal time), comes back each year, is listed first with "· Until
-  1 Jan" (plain text, no badge); gifts made on it keep working for ever.
+  1 Jan, Nepal time), comes back each year, is listed first, with its end
+  date as a swinging gift-tag ornament on its cover on Home and in New gift
+  (`limited/SeasonOrnament.tsx`) and on its tile in the editor's Themes
+  (`engine/components/shared/SeasonTag.jsx`, the engine's own copy, with
+  `season-tag-sway` in engine/index.css); gifts made on it keep working for ever.
   `startableNow(list)` filters New gift, Home's ready-mades and the editor's
   Themes (which keeps the page's own theme).
+- **New gift** (`components/home/NewGift.tsx`; founder, 4 Dec 2026: "with more
+  themes it looks cluttered"): one row of ready-mades, each named by its
+  occasion (Christmas, Love…), nothing more (the row scrolls sideways once
+  more than fit). The themes are folded
+  away under "Or start blank on a theme ›" (every theme but Plain has a
+  ready-made on it), open already when New gift is opened with a theme chosen.
 - **Song** (`blocks/song`, founder 3 Dec 2026): a wooden music box; tap to
   play (lid lifts, brass tree turns). One player for the page
   (`page/music.js`), so it plays while scrolling, with a round pause button
@@ -399,7 +451,15 @@ Read `README.md` for setup and the folder map.
   edited, and the ··· menu (`YoursMenu.tsx`: Edit, Preview, Replies, Publish,
   Share link, Delete; also `statusOf`); a row opens its own page (below); sort by the headers;
   8 rows, then "Show all"; All · Gifts · Invitations tabs when there are
-  both. On a phone only the name and the menu show. The table is
+  both. Each row has a tick box (the header's ticks all in the tab; founder,
+  5 Dec 2026: "delete multiple at once"); while any are ticked, "N selected ·
+  Delete · Clear" takes the tabs' place, and Delete asks once (saying if any
+  are live) and removes them together (`removeProjects` in
+  app/projects/actions.ts → `deleteProjects`). The tick box is the site's own
+  (`Tick` in Yours.tsx, all Tailwind but its `tick-pop` in globals.css: a
+  soft rounded square that fills with ink, pops and draws its tick). The rows reach the card's edges
+  (hover and ticked tints go edge to edge; DataTable's `edge`). On a phone
+  only the tick box, the name and the menu show. The table is
   `components/DataTable.tsx`, reusable: TanStack Table (`@tanstack/react-table`)
   with the site's look; columns are TanStack `ColumnDef`s with
   `meta.className` (widths, "hidden sm:table-cell") and `meta.label`.

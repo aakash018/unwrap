@@ -68,6 +68,13 @@ export default function Canvas({ page, dispatch, apiRef, device, onDevice, actio
   const theme = THEMES[page.theme] ?? THEMES.plain;
   // (a theme with a top and a bottom scene needs room for both: minHeight)
   const pageHeight = usePageHeight(pageRef, page.blocks, zoom, { min: Math.max(screen.screenHeight, theme.minHeight ?? 0) });
+  // A gift ends where the person opening it will see it end (GiftPage: 80 px
+  // under the last element), and its theme is drawn to there, so its last
+  // scene is where it will really be (founder, 4 Dec 2026: the last line was
+  // on the snow in the gift, but over the dark trees here). The room below is
+  // only for dragging things further down: it's shown as off the gift.
+  const giftHeight = usePageHeight(pageRef, page.blocks, zoom, { room: 80, min: Math.max(screen.screenHeight, theme.minHeight ?? 0), step: 1, sectionRoom: 0 });
+  const themeHeight = page.kind === 'gift' ? Math.min(pageHeight, giftHeight) : pageHeight;
   useEditorKeys(page, dispatch);
 
   // a gift: everything off the page, after a clear warning (⌘/Ctrl+Z brings it back)
@@ -142,12 +149,22 @@ export default function Canvas({ page, dispatch, apiRef, device, onDevice, actio
             style={{
               width: pageWidth,
               height: pageHeight,
-              background: theme.background ?? page.background,
+              background: themeHeight < pageHeight ? `linear-gradient(${theme.background ?? page.background} ${themeHeight}px, transparent ${themeHeight}px)` : (theme.background ?? page.background),
               '--gift-hint': theme.inkSoft, // hint colour for the surprises
               zoom,
             }}
           >
-            <ThemeLayer themeId={page.theme} width={pageWidth} height={pageHeight} zoom={zoom} screenHeight={screen.screenHeight} name={page.opening?.name} still={tool === 'move'} />
+            <div className="absolute inset-x-0 top-0" style={{ height: themeHeight }}>
+              <ThemeLayer themeId={page.theme} width={pageWidth} height={themeHeight} zoom={zoom} screenHeight={screen.screenHeight} name={page.opening?.name} still={tool === 'move'} />
+            </div>
+            {/* under the gift's end: room to drag things further down */}
+            {themeHeight < pageHeight && (
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 border-t border-dashed border-ink-soft/40 bg-[repeating-linear-gradient(135deg,rgba(30,27,24,0.035)_0_6px,transparent_6px_12px)]" style={{ top: themeHeight }}>
+                <span className="absolute top-2 left-1/2 -translate-x-1/2 text-[11px] whitespace-nowrap text-ink-soft" style={{ zoom: 1 / zoom }}>
+                  The gift ends here · drag something below to make it longer
+                </span>
+              </div>
+            )}
 
             {page.blocks.length === 0 && (
               <div

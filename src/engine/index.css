@@ -280,3 +280,24 @@
 /* the maker's mark, small and quiet at the bottom: the site's own logo, then कोसेली */
 .gift-loader-mark { position: absolute; bottom: calc(34px + env(safe-area-inset-bottom)); display: flex; align-items: baseline; gap: 7px; color: rgba(214, 170, 96, 0.78); font-family: var(--font-dev); font-size: 14px; opacity: 0; animation: gift-loader-rise 1s ease-out 1s forwards; }
 .gift-loader-mark .logo { font-family: var(--f6), sans-serif; font-weight: 600; font-size: 15px; letter-spacing: -0.04em; }
+
+/* A seasonal theme's little "Until 1 Jan" tag in the editor's Themes
+   (components/shared/SeasonTag.jsx): swinging back and forth, as in a breeze.
+   Still with reduced motion. */
+@keyframes season-tag-sway {
+  0% { transform: rotate(-6deg); }
+  14% { transform: rotate(7deg); }
+  29% { transform: rotate(-4deg); }
+  45% { transform: rotate(8deg); }
+  61% { transform: rotate(-7deg); }
+  76% { transform: rotate(4deg); }
+  89% { transform: rotate(-3deg); }
+  100% { transform: rotate(-6deg); }
+}
+.season-tag-sway {
+  transform-origin: 50% 0;
+  animation: season-tag-sway 7s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .season-tag-sway { animation: none; }
+}
